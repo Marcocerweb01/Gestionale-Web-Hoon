@@ -11,6 +11,11 @@ const TrancheSchema = new Schema({
   },
 }, { _id: true });
 
+const NotaPersonaleSchema = new Schema({
+  autore: { type: String, required: true },
+  testo: { type: String, required: true, maxlength: 5000 },
+}, { _id: false });
+
 const EventoSchema = new Schema({
   tipo: { type: String, enum: ["evento", "shooting"], default: "evento", index: true },
   nome: { type: String, required: true, trim: true },
@@ -20,6 +25,7 @@ const EventoSchema = new Schema({
   orariGiornate: [{
     _id: false,
     data: { type: String, required: true },
+    fasciaId: String,
     inizio: String,
     fine: String,
   }],
@@ -44,6 +50,7 @@ const EventoSchema = new Schema({
   socialGestiti: [{ type: String, enum: ["instagram", "facebook", "tiktok", "youtube", "linkedin"] }],
   noteInterne: { type: String, default: "" },
   noteShooting: { type: String, default: "" },
+  notePersonali: { type: Map, of: NotaPersonaleSchema },
   pagamentoTotale: { type: Schema.Types.Decimal128, default: "0.00" },
   tranche: { type: [TrancheSchema], default: [] },
   hardDisk: { type: Boolean, default: false },

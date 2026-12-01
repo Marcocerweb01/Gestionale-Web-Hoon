@@ -43,15 +43,15 @@ export default function EventoDetailClient({ eventId }) {
     <div className="space-y-6">
       <Link href="/Eventi" className="text-sm font-semibold text-blue-600 hover:text-blue-800">← Eventi & Shooting</Link>
       <header className="rounded-2xl bg-gradient-to-r from-slate-900 to-blue-900 p-6 text-white shadow-lg md:p-8">
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start"><div><span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">{event.access === "admin" ? "Amministrazione" : event.access === "responsabile" ? `Responsabile ${event.tipo || "evento"}` : "La tua assegnazione"}</span><h1 className="mt-3 text-3xl font-bold">{event.nome}</h1><div className="mt-4 flex flex-wrap gap-4 text-sm text-blue-100"><span className="flex items-center gap-2"><CalendarDays className="h-4 w-4" /><strong className="text-white">DATE {event.tipo === "shooting" ? "SHOOTING" : "EVENTO"}:</strong> {formatEventDays(event.giornateEvento)}</span><span className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {event.luogo}</span><span className="flex items-center gap-2"><UserRound className="h-4 w-4" /> {event.responsabile?.nome} {event.responsabile?.cognome}</span></div></div>{event.access !== "collaboratore" && <div className="flex gap-2"><button onClick={() => setEditing(!editing)} className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 font-semibold text-slate-900"><Pencil className="h-4 w-4" /> Modifica</button>{event.access === "admin" && <button onClick={remove} className="rounded-lg bg-red-600 p-2.5 text-white" title={`Elimina ${event.tipo || "evento"}`}><Trash2 className="h-4 w-4" /></button>}</div>}</div>
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start"><div><span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">{event.access === "admin" ? "Amministrazione" : event.access === "responsabile" ? `Responsabile ${event.tipo || "evento"}` : "La tua assegnazione"}</span><h1 className="mt-3 text-3xl font-bold">{event.nome}</h1><div className="mt-4 flex flex-wrap gap-4 text-sm text-blue-100"><span className="flex items-center gap-2"><CalendarDays className="h-4 w-4" /><strong className="text-white">DATE {event.tipo === "shooting" ? "SHOOTING" : "EVENTO"}:</strong> {formatEventDays(event.giornateEvento)}</span><span className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {event.luogo}</span><span className="flex items-center gap-2"><UserRound className="h-4 w-4" /> {event.responsabile?.nome} {event.responsabile?.cognome}</span></div></div>{(event.access === "admin" || (event.access === "responsabile" && event.tipo !== "shooting")) && <div className="flex gap-2"><button onClick={() => setEditing(!editing)} className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 font-semibold text-slate-900"><Pencil className="h-4 w-4" /> Modifica</button>{event.access === "admin" && <button onClick={remove} className="rounded-lg bg-red-600 p-2.5 text-white" title={`Elimina ${event.tipo || "evento"}`}><Trash2 className="h-4 w-4" /></button>}</div>}</div>
       </header>
 
       {!!event.orariGiornate?.length && (
         <section className="rounded-2xl border border-gray-200 bg-white p-5">
           <h2 className="font-bold text-gray-900">Orari per giornata</h2>
           <ul className="mt-2 space-y-1 text-sm text-gray-700">
-            {event.orariGiornate.map(({ data, inizio, fine }) => (
-              <li key={data}>
+            {event.orariGiornate.map(({ data, fasciaId, inizio, fine }) => (
+              <li key={fasciaId}>
                 {formatDate(data)}{inizio && ` · Inizio ${inizio}`}{fine && ` · Fine ${fine}`}
               </li>
             ))}
@@ -98,12 +98,84 @@ export default function EventoDetailClient({ eventId }) {
           </div>
         </section>
       )}
-      {event.access !== "collaboratore" && event.tipo === "shooting" && event.noteShooting && <section className="flex gap-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-5 shadow-sm"><span className="h-fit rounded-xl bg-white p-2.5 text-blue-700 shadow-sm"><MessageSquareText className="h-5 w-5" /></span><div className="min-w-0"><h2 className="font-bold text-slate-900">Note Shooting</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed text-slate-700">{event.noteShooting}</p></div></section>}
-      {event.access !== "collaboratore" && event.noteInterne && <section className="flex gap-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm"><span className="h-fit rounded-xl bg-white p-2.5 text-amber-700 shadow-sm"><MessageSquareText className="h-5 w-5" /></span><div className="min-w-0"><h2 className="font-bold text-slate-900">Note operative interne</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed text-slate-700">{event.noteInterne}</p></div></section>}
+      {event.tipo === "shooting" && event.noteShooting && <section className="flex gap-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-5 shadow-sm"><span className="h-fit rounded-xl bg-white p-2.5 text-blue-700 shadow-sm"><MessageSquareText className="h-5 w-5" /></span><div className="min-w-0"><h2 className="font-bold text-slate-900">Note Shooting</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed text-slate-700">{event.noteShooting}</p></div></section>}
+      {event.noteInterne && <section className="flex gap-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm"><span className="h-fit rounded-xl bg-white p-2.5 text-amber-700 shadow-sm"><MessageSquareText className="h-5 w-5" /></span><div className="min-w-0"><h2 className="font-bold text-slate-900">Note operative interne</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed text-slate-700">{event.noteInterne}</p></div></section>}
+      {event.access === "admin" ? (
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <h2 className="font-bold text-slate-900">Note dei collaboratori</h2>
+          {event.noteCollaboratori?.length ? (
+            <ul className="mt-3 divide-y divide-slate-200">
+              {event.noteCollaboratori.map((nota) => (
+                <li key={nota.id} className="py-3">
+                  <h3 className="text-sm font-semibold text-slate-900">{nota.autore}</h3>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-700">{nota.testo}</p>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-2 text-sm text-slate-600">Nessun collaboratore ha ancora scritto una nota.</p>}
+        </section>
+      ) : (
+        <NotaPersonale key={event._id} eventId={event._id} initialNote={event.notaPersonale} />
+      )}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:p-7"><EventAssignments event={event} /></div>
 
       {event.access === "admin" && <div className="grid gap-6 lg:grid-cols-2"><section className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="text-xl font-bold text-gray-900">Amministrazione</h2><p className="mt-4 text-3xl font-bold text-gray-900">€ {event.pagamentoTotale}</p><div className="mt-4 space-y-2">{event.tranche.map((item) => <div key={item._id} className="flex items-center justify-between rounded-lg bg-gray-50 p-3 text-sm"><span><strong>{item.descrizione}</strong><br /><span className="text-gray-500">{formatDate(item.scadenza)}</span></span><span className="text-right"><strong>€ {item.importo}</strong><br /><span className="text-gray-500">{item.stato.replace("_", " ")}</span></span></div>)}</div></section><section className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="text-xl font-bold text-gray-900">Chiusura {event.tipo || "evento"}</h2><div className="mt-5 space-y-3"><Status label="Materiale su Hard Disk" checked={event.hardDisk} /><Status label="Report finale" checked={event.report} /></div></section></div>}
     </div>
+  );
+}
+
+function NotaPersonale({ eventId, initialNote }) {
+  const [savedNote, setSavedNote] = useState(initialNote || "");
+  const [draft, setDraft] = useState(initialNote || "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function save(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch(`/api/eventi/${eventId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notaPersonale: draft }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Salvataggio non riuscito.");
+      setSavedNote(data.notaPersonale);
+      setDraft(data.notaPersonale);
+      setMessage(data.notaPersonale ? "Nota salvata." : "Nota rimossa.");
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      <label className="block font-bold text-slate-900" htmlFor={`nota-personale-${eventId}`}>La tua nota</label>
+      <p className="text-sm text-slate-600">Gli amministratori possono leggere questa nota.</p>
+      <textarea
+        id={`nota-personale-${eventId}`}
+        className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-blue-600"
+        rows={4}
+        maxLength={5000}
+        value={draft}
+        disabled={saving}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setMessage("");
+        }}
+      />
+      <button type="submit" disabled={saving || draft.trim() === savedNote} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-blue-600 disabled:opacity-50">
+        {saving ? "Salvataggio…" : "Salva nota"}
+      </button>
+      {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </form>
   );
 }
 

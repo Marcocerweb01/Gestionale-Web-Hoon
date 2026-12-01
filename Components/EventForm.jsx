@@ -26,7 +26,7 @@ const initialForm = (event) => ({
   nome: event?.nome || "",
   azienda: event?.azienda?._id || "",
   giornateEvento: legacyEventDays(event),
-  orariGiornate: Object.fromEntries((event?.orariGiornate || []).map(({ data, inizio, fine }) => [data, { inizio, fine }])),
+  orariGiornate: event?.orariGiornate || [],
   luogo: event?.luogo || "",
   responsabile: event?.responsabile?._id || "",
   collaboratori: event?.collaboratori?.map((item) => item._id) || [],
@@ -87,18 +87,28 @@ export default function EventForm({ event, defaultType = "evento", access = "adm
   const paymentDifference = Math.abs(trancheTotal - (Number(String(form.pagamentoTotale).replace(",", ".")) || 0));
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
   const addEventDates = (dates) => set("giornateEvento", [...new Set([...form.giornateEvento, ...dates])].sort());
-  const setDayTime = (day, key, value) => setForm((current) => ({
+  const setDayTime = (slot, key, value) => setForm((current) => ({
     ...current,
-    orariGiornate: {
-      ...current.orariGiornate,
-      [day]: { ...current.orariGiornate[day], [key]: value },
-    },
+    orariGiornate: current.orariGiornate.some(({ fasciaId }) => fasciaId === slot.fasciaId)
+      ? current.orariGiornate.map((item) => item.fasciaId === slot.fasciaId ? { ...item, [key]: value } : item)
+      : [...current.orariGiornate, { ...slot, [key]: value }],
   }));
-  const removeDay = (day) => setForm((current) => {
-    const orariGiornate = { ...current.orariGiornate };
-    delete orariGiornate[day];
-    return { ...current, orariGiornate, giornateEvento: current.giornateEvento.filter((value) => value !== day) };
-  });
+  const addSlot = (day) => {
+    const id = Array.from(crypto.getRandomValues(new Uint32Array(2)), (value) => value.toString(16)).join("-");
+    setForm((current) => ({
+      ...current,
+      orariGiornate: [
+        ...current.orariGiornate,
+        ...(!current.orariGiornate.some(({ data }) => data === day) ? [{ data: day, fasciaId: day }] : []),
+        { data: day, fasciaId: id },
+      ],
+    }));
+  };
+  const removeDay = (day) => setForm((current) => ({
+    ...current,
+    orariGiornate: current.orariGiornate.filter(({ data }) => data !== day),
+    giornateEvento: current.giornateEvento.filter((value) => value !== day),
+  }));
   const addSingleDate = () => {
     if (!singleDate) return;
     addEventDates([singleDate]);
@@ -134,7 +144,7 @@ export default function EventForm({ event, defaultType = "evento", access = "adm
         body: JSON.stringify({
           ...form,
           confermaTeam,
-          orariGiornate: Object.entries(form.orariGiornate).map(([data, orari]) => ({ data, ...orari })),
+          orariGiornate: form.orariGiornate,
         }),
       });
       const data = await response.json();
@@ -150,14 +160,6 @@ export default function EventForm({ event, defaultType = "evento", access = "adm
   };
 
   if (access === "responsabile") {
-    if (form.tipo === "shooting") return (
-      <form onSubmit={submit} className="space-y-5">
-        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <DatePanel title="DATE SHOOTING" tone="blue"><div className="flex flex-wrap gap-2">{form.giornateEvento.map((day) => <DateBadge key={day} value={day} />)}</div></DatePanel>
-        <Label title="Note Shooting"><textarea className={`${field} min-h-36`} value={form.noteShooting} onChange={(e) => set("noteShooting", e.target.value)} /></Label>
-        <Actions loading={loading} onCancel={onCancel} type="shooting" />
-      </form>
-    );
     return (
       <form onSubmit={submit} className="space-y-5">
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -173,7 +175,6 @@ export default function EventForm({ event, defaultType = "evento", access = "adm
         <DatePanel title="DATE GESTIONE SOCIAL" tone="violet">
           <div className="grid gap-4 md:grid-cols-2"><Label title="Inizio gestione social"><input className={field} type="date" value={form.inizioSocial} onChange={(e) => set("inizioSocial", e.target.value)} /></Label><Label title="Fine gestione social"><input className={field} type="date" min={form.inizioSocial} value={form.fineSocial} onChange={(e) => set("fineSocial", e.target.value)} /></Label></div>
         </DatePanel>
-        <Label title="Note operative interne"><textarea className={`${field} min-h-28`} value={form.noteInterne} onChange={(e) => set("noteInterne", e.target.value)} /></Label>
         <Actions loading={loading} onCancel={onCancel} type={form.tipo} />
       </form>
     );
@@ -215,17 +216,31 @@ export default function EventForm({ event, defaultType = "evento", access = "adm
         </div>
         <div className="min-h-12 space-y-3 rounded-xl border border-blue-100 bg-white p-3">
           {form.giornateEvento.length === 0 && <span className="text-sm text-slate-400">Nessuna data {form.tipo.toUpperCase()} inserita</span>}
-          {form.giornateEvento.map((day) => (
-            <div key={day} className="grid items-end gap-3 sm:grid-cols-3">
-              <div><DateBadge value={day} onRemove={() => removeDay(day)} /></div>
-              <Label title="Inizio (facoltativo)">
-                <input className={field} type="time" value={form.orariGiornate[day]?.inizio || ""} onChange={(e) => setDayTime(day, "inizio", e.target.value)} />
-              </Label>
-              <Label title="Fine (facoltativa)">
-                <input className={field} type="time" value={form.orariGiornate[day]?.fine || ""} onChange={(e) => setDayTime(day, "fine", e.target.value)} />
-              </Label>
-            </div>
-          ))}
+          {form.giornateEvento.map((day) => {
+            const slots = form.orariGiornate.filter(({ data }) => data === day);
+            return (
+              <div key={day} className="space-y-3 rounded-lg border border-slate-200 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <DateBadge value={day} onRemove={() => removeDay(day)} />
+                  <button type="button" onClick={() => addSlot(day)} className="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-blue-600">Aggiungi fascia</button>
+                </div>
+                {(slots.length ? slots : [{ data: day, fasciaId: day }]).map((slot, index) => (
+                  <fieldset key={slot.fasciaId} className="space-y-1">
+                    {slots.length > 1 && <legend className="text-xs font-semibold text-slate-600">Fascia {index + 1}</legend>}
+                    <div className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                      <Label title="Inizio (facoltativo)">
+                        <input className={field} type="time" value={slot.inizio || ""} onChange={(e) => setDayTime(slot, "inizio", e.target.value)} />
+                      </Label>
+                      <Label title="Fine (facoltativa)">
+                        <input className={field} type="time" value={slot.fine || ""} onChange={(e) => setDayTime(slot, "fine", e.target.value)} />
+                      </Label>
+                      {slots.length > 0 && <button type="button" onClick={() => setForm((current) => ({ ...current, orariGiornate: current.orariGiornate.filter(({ fasciaId }) => fasciaId !== slot.fasciaId) }))} aria-label={`Rimuovi fascia ${index + 1} del ${day}`} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:outline-blue-600">Rimuovi</button>}
+                    </div>
+                  </fieldset>
+                ))}
+              </div>
+            );
+          })}
         </div>
       </DatePanel>
 

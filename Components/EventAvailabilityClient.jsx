@@ -240,10 +240,10 @@ function CollaboratorRow({ event, open, toggle, onSaved }) {
 }
 
 function DayTime({ event, date }) {
-  const time = event.orariGiornate?.find(({ data }) => data === date);
-  if (!time) return null;
+  const times = (event.orariGiornate || []).filter(({ data }) => data === date);
+  if (!times.length) return null;
   return <span className="ml-2 font-normal normal-case text-slate-600">
-    {[time.inizio && `Inizio ${time.inizio}`, time.fine && `Fine ${time.fine}`].filter(Boolean).join(" · ")}
+    {times.map(({ inizio, fine }) => [inizio && `Inizio ${inizio}`, fine && `Fine ${fine}`].filter(Boolean).join(" · ")).join(" / ")}
   </span>;
 }
 

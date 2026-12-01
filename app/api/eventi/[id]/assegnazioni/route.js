@@ -5,7 +5,7 @@ import { connectToDB } from "@/utils/database";
 import Evento from "@/models/Evento";
 import AssegnazioneEvento from "@/models/AssegnazioneEvento";
 import { Collaboratore } from "@/models/User";
-import { assignmentToJSON, eventAccess, isEventDay, isValidId } from "@/lib/eventi";
+import { assignmentToJSON, eventAccess, fasciaAssegnazioneValida, isEventDay, isValidId } from "@/lib/eventi";
 
 export const dynamic = "force-dynamic";
 
@@ -67,10 +67,15 @@ export async function POST(req, { params }) {
     if (!isEventDay(result.event, dataLavoro)) {
       return NextResponse.json({ message: "La giornata di lavoro deve essere una delle date EVENTO" }, { status: 400 });
     }
+    const fasciaId = body.fasciaId ?? "";
+    if (!fasciaAssegnazioneValida(result.event, dataLavoro, fasciaId)) {
+      return NextResponse.json({ message: "Seleziona una fascia oraria della giornata." }, { status: 400 });
+    }
     const item = await AssegnazioneEvento.create({
       evento: result.event._id,
       collaboratore: body.collaboratore,
       dataLavoro,
+      fasciaId,
       mansione: String(body.mansione).trim(),
       noteCollaboratore: String(body.noteCollaboratore || ""),
       createdBy: result.session.user.id,

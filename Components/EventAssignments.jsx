@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, Plus, SlidersHorizontal } from "lucide-react";
 
-const blank = { collaboratore: "", dataLavoro: "", mansione: "", noteCollaboratore: "" };
+const blank = { collaboratore: "", dataLavoro: "", fasciaId: "", mansione: "", noteCollaboratore: "" };
 const inputClass = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200";
 
 export default function EventAssignments({ event }) {
@@ -16,7 +16,7 @@ export default function EventAssignments({ event }) {
   const [showFilters, setShowFilters] = useState(false);
   const [error, setError] = useState("");
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const params = new URLSearchParams();
     if (filterDate) params.set("data", filterDate);
     if (filterCollaborator) params.set("collaboratore", filterCollaborator);
@@ -24,11 +24,16 @@ export default function EventAssignments({ event }) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.message);
     setItems(data);
-  };
-  useEffect(() => { load().catch((err) => setError(err.message)); }, [event._id, filterDate, filterCollaborator]);
+  }, [event._id, filterDate, filterCollaborator]);
+  useEffect(() => { load().catch((err) => setError(err.message)); }, [load]);
 
   const members = useMemo(() => event.collaboratori || [], [event.collaboratori]);
   const eventDays = useMemo(() => (event.giornateEvento || []).map((value) => new Date(value).toISOString().slice(0, 10)).sort(), [event.giornateEvento]);
+  const slots = (event.orariGiornate || []).filter(({ data }) => data === form.dataLavoro);
+  const scegliGiornata = (dataLavoro) => {
+    const available = (event.orariGiornate || []).filter(({ data }) => data === dataLavoro);
+    setForm((current) => ({ ...current, dataLavoro, fasciaId: available.length === 1 ? available[0].fasciaId : "" }));
+  };
   const submit = async (e) => {
     e.preventDefault(); setError("");
     const url = editing ? `/api/eventi/${event._id}/assegnazioni/${editing}` : `/api/eventi/${event._id}/assegnazioni`;
@@ -37,7 +42,7 @@ export default function EventAssignments({ event }) {
     if (!response.ok) return setError(data.message);
     setForm(blank); setEditing(null); await load();
   };
-  const edit = (item) => { setEditing(item._id); setForm({ collaboratore: item.collaboratore._id, dataLavoro: new Date(item.dataLavoro).toISOString().slice(0, 10), mansione: item.mansione, noteCollaboratore: item.noteCollaboratore }); };
+  const edit = (item) => { setEditing(item._id); setForm({ collaboratore: item.collaboratore._id, dataLavoro: new Date(item.dataLavoro).toISOString().slice(0, 10), fasciaId: item.fasciaId || "", mansione: item.mansione, noteCollaboratore: item.noteCollaboratore }); };
   const remove = async (id) => {
     if (!window.confirm("Eliminare questa attività?")) return;
     const response = await fetch(`/api/eventi/${event._id}/assegnazioni/${id}`, { method: "DELETE" });
@@ -51,17 +56,34 @@ export default function EventAssignments({ event }) {
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {canManage && (
         <section className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/80 to-white p-4 md:p-5"><div className="mb-4"><h3 className="font-bold text-gray-900">{editing ? "Modifica attività" : "Nuova attività"}</h3><p className="text-xs text-gray-500">Compila questi campi per assegnare una giornata di lavoro.</p></div><form onSubmit={submit} className="grid gap-3 md:grid-cols-2 lg:grid-cols-12 lg:items-end">
-          <label className="space-y-1 lg:col-span-3"><span className="text-xs font-semibold text-gray-600">Collaboratore *</span><select required className={inputClass} value={form.collaboratore} onChange={(e) => setForm({ ...form, collaboratore: e.target.value })}><option value="">Seleziona</option>{members.map((item) => <option key={item._id} value={item._id}>{item.nome} {item.cognome}</option>)}</select></label>
-          <label className="space-y-1 lg:col-span-2"><span className="text-xs font-semibold text-gray-600">Data EVENTO *</span><select required className={inputClass} value={form.dataLavoro} onChange={(e) => setForm({ ...form, dataLavoro: e.target.value })}><option value="">Seleziona giornata</option>{eventDays.map((day) => <option key={day} value={day}>{new Date(`${day}T12:00:00.000Z`).toLocaleDateString("it-IT", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" })}</option>)}</select></label>
+          <label className="space-y-1 lg:col-span-2"><span className="text-xs font-semibold text-gray-600">Collaboratore *</span><select required className={inputClass} value={form.collaboratore} onChange={(e) => setForm({ ...form, collaboratore: e.target.value })}><option value="">Seleziona</option>{members.map((item) => <option key={item._id} value={item._id}>{item.nome} {item.cognome}</option>)}</select></label>
+          <label className="space-y-1 lg:col-span-2"><span className="text-xs font-semibold text-gray-600">Data {event.tipo === "shooting" ? "shooting" : "evento"} *</span><select required className={inputClass} value={form.dataLavoro} onChange={(e) => scegliGiornata(e.target.value)}><option value="">Seleziona giornata</option>{eventDays.map((day) => <option key={day} value={day}>{new Date(`${day}T12:00:00.000Z`).toLocaleDateString("it-IT", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" })}</option>)}</select></label>
+          {slots.length > 0 && (
+            <label className="space-y-1 lg:col-span-2">
+              <span className="text-xs font-semibold text-gray-600">Fascia oraria</span>
+              <select className={inputClass} value={form.fasciaId} onChange={(e) => setForm({ ...form, fasciaId: e.target.value })}>
+                <option value="">Intera giornata</option>
+                {slots.map((slot) => <option key={slot.fasciaId} value={slot.fasciaId}>{orario(slot)}</option>)}
+              </select>
+            </label>
+          )}
           <label className="space-y-1 lg:col-span-2"><span className="text-xs font-semibold text-gray-600">Mansione *</span><input required className={inputClass} placeholder="Es. Fotografo" value={form.mansione} onChange={(e) => setForm({ ...form, mansione: e.target.value })} /></label>
-          <label className="space-y-1 lg:col-span-3"><span className="text-xs font-semibold text-gray-600">Nota visibile</span><input className={inputClass} placeholder="Indicazioni operative" value={form.noteCollaboratore} onChange={(e) => setForm({ ...form, noteCollaboratore: e.target.value })} /></label>
+          <label className="space-y-1 lg:col-span-2"><span className="text-xs font-semibold text-gray-600">Nota visibile</span><input className={inputClass} placeholder="Indicazioni operative" value={form.noteCollaboratore} onChange={(e) => setForm({ ...form, noteCollaboratore: e.target.value })} /></label>
           <div className="flex gap-2 lg:col-span-2"><button className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md active:scale-[0.98]"><Plus className="h-4 w-4" />{editing ? "Salva" : "Aggiungi"}</button>{editing && <button type="button" className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 font-bold text-slate-500 hover:bg-slate-50" onClick={() => { setEditing(null); setForm(blank); }}>×</button>}</div>
         </form></section>
       )}
       <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">
         {items.length === 0 && <p className="p-6 text-center text-gray-500">Nessuna attività assegnata.</p>}
-        {items.map((item) => <div key={item._id} className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"><div><p className="font-semibold text-gray-900">{new Date(item.dataLavoro).toLocaleDateString("it-IT", { timeZone: "UTC" })} · {item.collaboratore?.nome} {item.collaboratore?.cognome}</p><p className="text-sm text-blue-700">{item.mansione}</p>{item.noteCollaboratore && <p className="mt-1 text-sm text-gray-600">{item.noteCollaboratore}</p>}</div>{canManage && <div className="flex gap-2"><button onClick={() => edit(item)} className="text-sm font-semibold text-blue-600">Modifica</button><button onClick={() => remove(item._id)} className="text-sm font-semibold text-red-600">Elimina</button></div>}</div>)}
+        {items.map((item) => {
+          const slot = item.fasciaId && event.orariGiornate?.find(({ fasciaId }) => fasciaId === item.fasciaId);
+          return <div key={item._id} className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"><div><p className="font-semibold text-gray-900">{new Date(item.dataLavoro).toLocaleDateString("it-IT", { timeZone: "UTC" })}{slot && ` · ${orario(slot)}`} · {item.collaboratore?.nome} {item.collaboratore?.cognome}</p><p className="text-sm text-blue-700">{item.mansione}</p>{item.noteCollaboratore && <p className="mt-1 text-sm text-gray-600">{item.noteCollaboratore}</p>}</div>{canManage && <div className="flex gap-2"><button onClick={() => edit(item)} className="text-sm font-semibold text-blue-600">Modifica</button><button onClick={() => remove(item._id)} className="text-sm font-semibold text-red-600">Elimina</button></div>}</div>; })}
       </div>
     </section>
   );
+}
+
+function orario({ inizio, fine }) {
+  if (!inizio) return `Fino alle ${fine}`;
+  if (!fine) return `Dalle ${inizio}`;
+  return `${inizio}–${fine}`;
 }
