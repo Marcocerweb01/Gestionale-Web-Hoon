@@ -6,12 +6,5 @@
   "deploy": {
     "numReplicas": 1,
     "restartPolicyType": "ON_FAILURE"
-  },
-  "cron": [
-    {
-      "name": "closing-reports",
-      "schedule": "55 * * * *",
-      "command": "npm run cron-report-chiusure"
-    }
-  ]
+  }
 }

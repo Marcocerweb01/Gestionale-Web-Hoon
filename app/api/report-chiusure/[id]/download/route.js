@@ -8,7 +8,7 @@ export async function GET(req, { params }) {
   if (auth.error) return auth.error;
   await connectToDB();
   const { id } = await params;
-  const report = await ReportChiusura.findById(id).select("+fileBuffer fileNome fileMimeType").lean();
+  const report = await ReportChiusura.findById(id).select("+fileBuffer fileNome fileMimeType");
   if (!report?.fileBuffer) return NextResponse.json({ error: "File non disponibile" }, { status: 404 });
   await ReportChiusura.updateOne({ _id: id, visionatoAt: null }, {
     $set: { visionatoAt: new Date(), visionatoDa: auth.session.user.id },
