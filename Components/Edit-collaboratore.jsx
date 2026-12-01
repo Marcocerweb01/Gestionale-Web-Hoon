@@ -143,7 +143,8 @@ const EditUserForm = ({ userId }) => {
               { value: "google ads", label: "Google ADS", icon: "📢" },
               { value: "meta ads", label: "Meta ADS", icon: "📱" },
               { value: "fotografo", label: "Fotografo", icon: "📷" },
-              { value: "videomaker", label: "Videomaker", icon: "🎥" }
+              { value: "videomaker", label: "Videomaker", icon: "🎥" },
+              { value: "supporto", label: "Supporto", icon: "🤝" }
             ].map((ruolo) => (
               <label
                 key={ruolo.value}

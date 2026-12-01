@@ -1,9 +1,13 @@
+import { requireAdminSession } from "@/lib/adminAuth";
+import { canManageAccount } from "@/lib/user-administration";
 import { connectToDB } from "@/utils/database";
 import { Collaboratore } from "@/models/User";
 import { NextResponse } from "next/server";
 
 export async function POST(req) {
   try {
+    const { session, error } = await requireAdminSession();
+    if (error) return error;
     console.log("🔄 === TEST AGGIORNAMENTO STATUS ===");
     
     const { collaboratoreId, nuovoStatus } = await req.json();
@@ -20,6 +24,7 @@ export async function POST(req) {
     // 1. Status PRIMA dell'aggiornamento
     console.log(`\n🔍 STATUS PRIMA dell'aggiornamento:`);
     const collaboratorePrima = await Collaboratore.findById(collaboratoreId);
+    if (!collaboratorePrima || !canManageAccount(session.user, collaboratorePrima, "collaboratore")) return Response.json({ error: "Non autorizzato" }, { status: 403 });
     console.log(`📊 Status attuale: "${collaboratorePrima.status}"`);
     console.log(`📊 Nome: ${collaboratorePrima.nome} ${collaboratorePrima.cognome}`);
 

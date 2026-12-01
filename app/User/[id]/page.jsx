@@ -386,6 +386,7 @@ const UserDetails = ({ params }) => {
                             {[
                               { value: "commerciale", label: "Commerciale", icon: "💼" },
                               { value: "smm", label: "Social Media Manager", icon: "📱" },
+                              { value: "supporto", label: "Supporto", icon: "🤝" },
                               { value: "web designer", label: "Web Designer", icon: "🎨" },
                               { value: "seo", label: "SEO", icon: "🔍" },
                               { value: "google ads", label: "Google ADS", icon: "📢" },
@@ -588,7 +589,8 @@ const UserDetails = ({ params }) => {
                                   'web designer': '🎨',
                                   'seo': '🔍',
                                   'google ads': '📢',
-                                  'meta ads': '📱'
+                                  'meta ads': '📱',
+                                  'supporto': '🤝'
                                 };
                                 const roleLabels = {
                                   'commerciale': 'Commerciale',
@@ -596,7 +598,8 @@ const UserDetails = ({ params }) => {
                                   'web designer': 'Web Designer',
                                   'seo': 'SEO',
                                   'google ads': 'Google ADS',
-                                  'meta ads': 'Meta ADS'
+                                  'meta ads': 'Meta ADS',
+                                  'supporto': 'Supporto'
                                 };
                                 return (
                                   <span

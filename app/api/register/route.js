@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { isSuperAdmin, sameAccountEmail, staffRoles } from "@/lib/user-administration";
 
 export async function POST(req) {
   try {
@@ -36,6 +37,9 @@ export async function POST(req) {
 
     // Verifica se l'utente esiste già
     const normalizedEmail = email.trim().toLowerCase();
+    if (sameAccountEmail(normalizedEmail)) {
+      return NextResponse.json({ message: "Email riservata al Super Admin" }, { status: 403 });
+    }
     const existingUsers = await Promise.all([
       Azienda.findOne({ email: normalizedEmail }),
       Collaboratore.findOne({ email: normalizedEmail }),
@@ -51,10 +55,10 @@ export async function POST(req) {
       );
     }
 
-    const wantsPrivilegedAccess = ["amministratore", "hoon_lab"].includes(ruolo.nome) || Boolean(ruolo.dettagli?.isAdmin);
-    if (wantsPrivilegedAccess && session.user.role !== "amministratore") {
+    const wantsPrivilegedAccess = staffRoles.includes(ruolo.nome) || Boolean(ruolo.dettagli?.isAdmin);
+    if (wantsPrivilegedAccess && !isSuperAdmin(session.user)) {
       return NextResponse.json(
-        { message: "Solo un amministratore può assegnare privilegi amministratore" },
+        { message: "Solo il Super Admin può assegnare ruoli amministrativi" },
         { status: 403 }
       );
     }
@@ -135,8 +139,9 @@ export async function POST(req) {
       console.log(`✅ Nuovo ${ruolo.dettagli.subRole} registrato: ${nome} ${cognome}`);
     }
     
+    const { password: _password, ...utente } = nuovoUtente.toObject();
     return NextResponse.json(
-      { message: "Utente registrato con successo", utente: nuovoUtente },
+      { message: "Utente registrato con successo", utente },
       { status: 201 }
     );
   } catch (error) {

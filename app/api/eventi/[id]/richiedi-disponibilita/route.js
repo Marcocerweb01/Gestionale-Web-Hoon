@@ -22,7 +22,7 @@ export async function POST(_req, { params }) {
       return NextResponse.json({ message: "Il team è già confermato. Le disponibilità sono chiuse." }, { status: 409 });
     }
     const candidates = await Collaboratore.find({
-      subRoles: { $in: ["smm", "fotografo", "videomaker"] },
+      subRoles: { $in: ["smm", "fotografo", "videomaker", "supporto"] },
       status: { $ne: "non_attivo" },
     }).select("nome cognome subRoles email telefono isAdmin").lean();
     const alreadyRequested = new Set((event.destinatariDisponibilita || []).map(String));

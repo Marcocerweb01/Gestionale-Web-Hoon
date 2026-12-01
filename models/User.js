@@ -28,7 +28,7 @@ const CollaboratoreSchema = new Schema({
   partitaIva: { type: String, required: true },
   subRoles: {
     type: [String],
-    enum: ["commerciale", "smm", "web designer", "seo", "google ads", "meta ads", "fotografo", "videomaker"],
+    enum: ["commerciale", "smm", "web designer", "seo", "google ads", "meta ads", "fotografo", "videomaker", "supporto"],
     default: [],
     required: true,
   },
@@ -74,6 +74,7 @@ const AmministratoreSchema = new Schema({
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   ruolo: { type: String, enum: ["amministratore", "segretaria", "hoon_lab"], default: "amministratore" },
+  status: { type: String, enum: ["attivo", "non_attivo"], default: "attivo" },
 }, { timestamps: true });
 
 const ContattoSchema = new Schema({

@@ -1,8 +1,13 @@
+import { requireAdminSession } from "@/lib/adminAuth";
+import { isSuperAdmin } from "@/lib/user-administration";
 import { Collaboratore } from "@/models/User";
 import { connectToDB } from "@/utils/database";
 
 export async function POST(req) {
   try {
+    const { session, error } = await requireAdminSession();
+    if (error) return error;
+    if (!isSuperAdmin(session.user)) return Response.json({ error: "Non autorizzato" }, { status: 403 });
     await connectToDB();
 
     // Aggiorna TUTTI i collaboratori che non hanno status o hanno status "non_attivo"
@@ -11,8 +16,7 @@ export async function POST(req) {
       {
         $or: [
           { status: { $exists: false } },
-          { status: null },
-          { status: "non_attivo" }
+          { status: null }
         ]
       },
       {

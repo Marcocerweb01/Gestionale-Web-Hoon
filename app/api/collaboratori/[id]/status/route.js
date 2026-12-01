@@ -1,9 +1,13 @@
+import { requireAdminSession } from "@/lib/adminAuth";
+import { canManageAccount } from "@/lib/user-administration";
 import { connectToDB } from "@/utils/database";
 import { Collaboratore } from "@/models/User";
 
 // API per attivare/disattivare rapidamente un collaboratore
 export async function PATCH(req, { params }) {
   try {
+    const { session, error } = await requireAdminSession();
+    if (error) return error;
     const resolvedParams = await params;
     await connectToDB();
 
@@ -32,6 +36,8 @@ export async function PATCH(req, { params }) {
         { status: 404 }
       );
     }
+
+    if (!canManageAccount(session.user, collaboratore, "collaboratore")) return Response.json({ error: "Non autorizzato" }, { status: 403 });
 
     // Aggiorna lo status
     const newStatus = action === "activate" ? "attivo" : "non_attivo";

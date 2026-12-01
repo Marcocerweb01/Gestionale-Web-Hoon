@@ -1,111 +1,71 @@
-import { NextResponse } from 'next/server';
-import { connectToDB } from '@/utils/database';
-import { Collaboratore, Amministratore, Azienda } from '@/models/User';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import bcrypt from 'bcrypt';
+import { isObjectIdOrHexString } from "mongoose";
+import bcrypt from "bcrypt";
+import { connectToDB } from "@/utils/database";
+import { Collaboratore, Amministratore, Azienda } from "@/models/User";
+import { requireAdminSession } from "@/lib/adminAuth";
+import { canManageAccount, isSuperAdmin, sameAccountEmail, staffRoles } from "@/lib/user-administration";
+import { emailInUse } from "@/lib/user-email";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+const models = new Map([["collaboratore", Collaboratore], ["amministratore", Amministratore], ["azienda", Azienda]]);
+const errorResponse = (error, status) => Response.json({ error }, { status });
 
-// PATCH - Aggiorna password o status di un utente (solo per amministratori)
 export async function PATCH(req, { params }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || session.user.role !== 'amministratore') {
-      return NextResponse.json({ error: 'Non autorizzato' }, { status: 403 });
-    }
-
-    const resolvedParams = await params;
-    const { id } = resolvedParams;
-    const { newPassword, tipo, status, isAdmin } = await req.json();
-
-    if (!newPassword && !status && typeof isAdmin !== 'boolean') {
-      return NextResponse.json(
-        { error: 'Nessun dato da aggiornare' },
-        { status: 400 }
-      );
-    }
-
-    if (newPassword && newPassword.length < 6) {
-      return NextResponse.json(
-        { error: 'La password deve essere di almeno 6 caratteri' },
-        { status: 400 }
-      );
-    }
-
-    if (status && !['attivo', 'non_attivo'].includes(status)) {
-      return NextResponse.json({ error: 'Status utente non valido' }, { status: 400 });
-    }
-
-    if (!tipo || !['collaboratore', 'amministratore', 'azienda'].includes(tipo)) {
-      return NextResponse.json({ error: 'Tipo utente non valido' }, { status: 400 });
+    const { session, error } = await requireAdminSession();
+    if (error) return error;
+    const { id } = await params;
+    const { tipo, status, ruolo, isAdmin, newPassword, nome, cognome, email } = await req.json();
+    const Model = models.get(tipo);
+    if (!Model || !isObjectIdOrHexString(id)) return errorResponse("Utente non valido", 400);
+    if ([status, ruolo, isAdmin, newPassword, nome, cognome, email].every((value) => value === undefined)) {
+      return errorResponse("Nessun dato da aggiornare", 400);
     }
 
     await connectToDB();
-
-    const modelMap = {
-      collaboratore: Collaboratore,
-      amministratore: Amministratore,
-      azienda: Azienda,
-    };
-
-    const Model = modelMap[tipo];
     const user = await Model.findById(id);
-
-    if (!user) {
-      return NextResponse.json({ error: 'Utente non trovato' }, { status: 404 });
+    if (!user) return errorResponse("Utente non trovato", 404);
+    if (id === session.user.id || !canManageAccount(session.user, user, tipo)) {
+      return errorResponse("Non puoi modificare questo account", 403);
+    }
+    if (ruolo !== undefined && (tipo !== "amministratore" || !isSuperAdmin(session.user) || !staffRoles.includes(ruolo))) {
+      return errorResponse("Ruolo amministrativo non valido o accesso non autorizzato", 403);
+    }
+    if (isAdmin !== undefined && (tipo !== "collaboratore" || !isSuperAdmin(session.user) || typeof isAdmin !== "boolean")) {
+      return errorResponse("Solo il Super Admin può modificare i privilegi di un collaboratore", 403);
+    }
+    if (status !== undefined && !["attivo", "non_attivo"].includes(status)) return errorResponse("Status utente non valido", 400);
+    if (newPassword !== undefined && (typeof newPassword !== "string" || newPassword.length < 6)) {
+      return errorResponse("La password deve essere di almeno 6 caratteri", 400);
+    }
+    if (nome !== undefined && (typeof nome !== "string" || !nome.trim())) return errorResponse("Inserisci il nome", 400);
+    if (cognome !== undefined && typeof cognome !== "string") return errorResponse("Cognome non valido", 400);
+    if (email !== undefined) {
+      const normalized = typeof email === "string" ? email.trim().toLowerCase() : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return errorResponse("Email non valida", 400);
+      if (sameAccountEmail(normalized)) return errorResponse("Email riservata al Super Admin", 403);
+      if (normalized !== user.email && await emailInUse(normalized, user._id)) return errorResponse("Email già in uso", 409);
+      user.email = normalized;
     }
 
-    // Impedisce all'admin di modificare la propria password da questa interfaccia
-    if (user._id.toString() === session.user.id) {
-      return NextResponse.json(
-        { error: 'Non puoi modificare il tuo stesso account da qui' },
-        { status: 400 }
-      );
-    }
-
-    if (newPassword) {
-      const hashedPassword = await bcrypt.hash(newPassword, 10);
-      user.password = hashedPassword;
-    }
-
-    if (status) {
-      if (!['collaboratore', 'azienda'].includes(tipo)) {
-        return NextResponse.json(
-          { error: 'Lo status attivo/non attivo è disponibile solo per collaboratori e aziende' },
-          { status: 400 }
-        );
-      }
-
-      user.status = status;
-    }
-
-    if (typeof isAdmin === 'boolean') {
-      if (tipo !== 'collaboratore') {
-        return NextResponse.json(
-          { error: 'I privilegi ibridi sono disponibili solo per i collaboratori' },
-          { status: 400 }
-        );
-      }
-      user.isAdmin = isAdmin;
-    }
-
+    if (nome !== undefined) user.nome = nome.trim();
+    if (cognome !== undefined) user.cognome = cognome.trim();
+    if (status !== undefined) user.status = status;
+    if (ruolo !== undefined) user.ruolo = ruolo;
+    if (isAdmin !== undefined) user.isAdmin = isAdmin;
+    if (newPassword !== undefined) user.password = await bcrypt.hash(newPassword, 10);
+    if (tipo === "collaboratore" && !isSuperAdmin(session.user)) user.$where = { isAdmin: { $ne: true } };
     await user.save();
 
-    return NextResponse.json({
-      message: 'Utente aggiornato con successo',
-      user: {
-        _id: user._id,
-        nome: user.nome,
-        cognome: user.cognome || '',
-        email: user.email,
-        tipo,
-        status: user.status,
-        isAdmin: Boolean(user.isAdmin),
-      },
-    });
+    return Response.json({ message: "Utente aggiornato", user: {
+      _id: user._id, nome: user.nome, cognome: user.cognome || "", email: user.email,
+      tipo, status: user.status || "attivo", ruolo: user.ruolo || "amministratore", isAdmin: Boolean(user.isAdmin),
+    } });
   } catch (error) {
-    console.error('Errore aggiornamento utente:', error);
-    return NextResponse.json({ error: 'Errore del server' }, { status: 500 });
+    if (error.name === "DocumentNotFoundError") return errorResponse("I permessi dell’account sono cambiati. Ricarica la pagina.", 409);
+    if (error.code === 11000) return errorResponse("Email già in uso", 409);
+    if (error.name === "ValidationError") return errorResponse("Controlla i dati dell’account", 400);
+    console.error("Errore aggiornamento utente:", error);
+    return errorResponse("Errore del server", 500);
   }
 }

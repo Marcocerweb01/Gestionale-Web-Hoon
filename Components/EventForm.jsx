@@ -311,6 +311,7 @@ function TeamPicker({ title, description, people, selected, onChange }) {
     { title: "Social Media Manager", people: people.filter(({ subRoles }) => subRoles.includes("smm")) },
     { title: "Fotografi", people: people.filter(({ subRoles }) => subRoles.includes("fotografo")) },
     { title: "Videomaker", people: people.filter(({ subRoles }) => subRoles.includes("videomaker")) },
+    { title: "Supporto", people: people.filter(({ subRoles }) => subRoles.includes("supporto")) },
   ];
   return (
     <Section title={title}>

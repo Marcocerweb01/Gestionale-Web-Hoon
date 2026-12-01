@@ -1,9 +1,14 @@
+import { requireAdminSession } from "@/lib/adminAuth";
+import { isSuperAdmin } from "@/lib/user-administration";
 import { connectToDB } from "@/utils/database";
 import { Collaboratore } from "@/models/User";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
+    const { session, error } = await requireAdminSession();
+    if (error) return error;
+    if (!isSuperAdmin(session.user)) return Response.json({ error: "Non autorizzato" }, { status: 403 });
     console.log("🔍 === PULIZIA STATUS COLLABORATORI ===");
     
     await connectToDB();

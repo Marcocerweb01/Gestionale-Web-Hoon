@@ -114,10 +114,12 @@ const Registrazione = () => {
                 <option value="azienda">Azienda</option>
                 <option value="contatto">Contatto</option>
                 <option value="collaboratore">Collaboratore</option>
-                <option value="amministratore">Amministratore</option>
-                <option value="segretaria">Segretaria</option>
-                {session?.user?.role === "amministratore" && (
-                  <option value="hoon_lab">Hoon Lab</option>
+                {session?.user?.isSuperAdmin && (
+                  <>
+                    <option value="amministratore">Amministratore</option>
+                    <option value="segretaria">Segretaria</option>
+                    <option value="hoon_lab">Hoon Lab</option>
+                  </>
                 )}
               </select>
             </div>
@@ -190,7 +192,8 @@ const Registrazione = () => {
                       { value: "google ads", label: "Google ADS", icon: "📢" },
                       { value: "meta ads", label: "Meta ADS", icon: "📱" },
                       { value: "fotografo", label: "Fotografo", icon: "📷" },
-                      { value: "videomaker", label: "Videomaker", icon: "🎥" }
+                      { value: "videomaker", label: "Videomaker", icon: "🎥" },
+                      { value: "supporto", label: "Supporto", icon: "🤝" }
                     ].map((ruolo) => (
                       <label
                         key={ruolo.value}
@@ -232,7 +235,7 @@ const Registrazione = () => {
                   )}
                 </div>
 
-                {session?.user?.role === "amministratore" && (
+                {session?.user?.isSuperAdmin && (
                 <label className="flex items-start gap-3 rounded-lg border-2 border-purple-200 bg-white p-4 cursor-pointer hover:border-purple-400 transition-colors">
                   <input
                     type="checkbox"

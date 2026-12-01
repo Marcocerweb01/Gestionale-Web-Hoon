@@ -3,6 +3,7 @@ import { connectToDB } from '@/utils/database';
 import { Collaboratore, Amministratore, Azienda } from '@/models/User';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { canManageAccount, isSuperAdminAccount } from '@/lib/user-administration';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,7 @@ export async function GET() {
 
     const [collaboratori, amministratori, aziende] = await Promise.all([
       Collaboratore.find({}, '_id nome cognome email status subRoles isAdmin').lean(),
-      Amministratore.find({}, '_id nome cognome email ruolo').lean(),
+      Amministratore.find({}, '_id nome cognome email ruolo status').lean(),
       Azienda.find({}, '_id nome cognome email ragioneSociale status').lean(),
     ]);
 
@@ -29,7 +30,9 @@ export async function GET() {
         cognome: u.cognome || '',
         email: u.email,
         tipo: 'amministratore',
-        etichetta: u.ruolo === 'segretaria'
+        status: u.status || 'attivo',
+        ruolo: u.ruolo || 'amministratore',
+        etichetta: isSuperAdminAccount(u) ? 'Super Admin' : u.ruolo === 'segretaria'
           ? 'Segretaria'
           : u.ruolo === 'hoon_lab'
             ? 'Hoon Lab'
@@ -57,7 +60,10 @@ export async function GET() {
       })),
     ];
 
-    return NextResponse.json(result);
+    return NextResponse.json(result.map((user) => ({
+      ...user,
+      canManage: String(user._id) !== session.user.id && canManageAccount(session.user, user, user.tipo),
+    })));
   } catch (error) {
     console.error('Errore lista utenti:', error);
     return NextResponse.json({ error: 'Errore del server' }, { status: 500 });

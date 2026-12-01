@@ -15,7 +15,8 @@ const statusColori = {
   non_attivo: "bg-red-100 text-red-800",
 };
 
-const canToggleStatus = (user) => ["collaboratore", "azienda"].includes(user.tipo);
+const staffLabels = { amministratore: "Amministratore", segretaria: "Segretaria", hoon_lab: "Hoon Lab" };
+const canToggleStatus = (user) => user.canManage;
 
 export default function GestioneUtenti() {
   const { data: session, status } = useSession();
@@ -28,6 +29,7 @@ export default function GestioneUtenti() {
   const [filtroTipo, setFiltroTipo] = useState("tutti");
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
   const [statusMsg, setStatusMsg] = useState("");
+  const [profilo, setProfilo] = useState(null);
 
   // Modal reset password
   const [modalOpen, setModalOpen] = useState(false);
@@ -119,6 +121,31 @@ export default function GestioneUtenti() {
       setSaving(false);
     }
   };
+
+  async function salvaProfilo(event) {
+    event.preventDefault();
+    const { _id, ...fields } = profilo;
+    setUpdatingStatusId(_id);
+    setStatusMsg("");
+    try {
+      const response = await fetch(`/api/gestione-utenti/${_id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...fields, tipo: "amministratore" }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setUtenti((current) => current.map((item) => item._id === _id
+        ? { ...item, ...data.user, etichetta: staffLabels[data.user.ruolo] }
+        : item));
+      setProfilo(null);
+      setStatusMsg("Profilo aggiornato.");
+    } catch (failure) {
+      setStatusMsg(`Errore: ${failure.message || "Impossibile aggiornare il profilo."}`);
+    } finally {
+      setUpdatingStatusId(null);
+    }
+  }
 
   const handleToggleStatus = async (user) => {
     if (!canToggleStatus(user)) return;
@@ -226,13 +253,13 @@ export default function GestioneUtenti() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Gestione Utenti</h1>
             <p className="text-sm text-gray-500">
-              Visualizza utenti, password e stato account
+              Gestisci profili, accessi e stato degli account
             </p>
           </div>
         </div>
         <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
           <p className="text-sm text-amber-800">
-            <strong>Nota:</strong> Le password sono cifrate e non possono essere visualizzate. Da qui puoi impostare una nuova password per qualsiasi utente.
+            <strong>Nota:</strong> Le password sono cifrate e non possono essere visualizzate. Puoi impostare una nuova password per gli account che gestisci.
           </p>
         </div>
       </div>
@@ -277,6 +304,31 @@ export default function GestioneUtenti() {
         )}
       </div>
 
+      {profilo && (
+        <form onSubmit={salvaProfilo} className="space-y-4 rounded-xl border border-purple-200 bg-white p-4">
+          <h2 className="font-semibold text-gray-900">Modifica ruolo e profilo</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {["nome", "cognome", "email"].map((key) => (
+              <label key={key} className="grid gap-1 text-sm font-medium capitalize text-gray-700">
+                {key}
+                <input className="rounded-lg border border-gray-300 p-2" value={profilo[key]} type={key === "email" ? "email" : "text"} required={key !== "cognome"}
+                  onChange={(event) => setProfilo((current) => ({ ...current, [key]: event.target.value }))} />
+              </label>
+            ))}
+            <label className="grid gap-1 text-sm font-medium text-gray-700">
+              Ruolo
+              <select className="rounded-lg border border-gray-300 p-2" value={profilo.ruolo} onChange={(event) => setProfilo((current) => ({ ...current, ruolo: event.target.value }))}>
+                {Object.entries(staffLabels).map(([role, label]) => <option key={role} value={role}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="flex gap-2">
+            <button type="submit" disabled={Boolean(updatingStatusId)} className="rounded-lg bg-purple-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Salva profilo</button>
+            <button type="button" disabled={Boolean(updatingStatusId)} onClick={() => setProfilo(null)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700">Annulla</button>
+          </div>
+        </form>
+      )}
+
       {/* Lista utenti */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto">
         {utentiFiltrati.length === 0 ? (
@@ -303,11 +355,11 @@ export default function GestioneUtenti() {
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${tipoColori[u.tipo]}`}
                     >
-                      {u.etichetta}{u.isAdmin ? " · Admin" : ""}
+                      {u.etichetta}{u.isAdmin ? " · Admin" : ""}{u.subRoles?.includes("supporto") ? " · Supporto" : ""}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {canToggleStatus(u) ? (
+                    {u.status ? (
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColori[u.status || "attivo"]}`}
                       >
@@ -324,7 +376,7 @@ export default function GestioneUtenti() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
-                      {u.tipo === "collaboratore" && (
+                      {u.tipo === "collaboratore" && u.canManage && session?.user?.isSuperAdmin && (
                         <button
                           onClick={() => handleToggleAdmin(u)}
                           disabled={updatingStatusId === u._id || u._id === session?.user?.id}
@@ -337,6 +389,12 @@ export default function GestioneUtenti() {
                         >
                           {u.isAdmin ? <ShieldOff className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
                           {u.isAdmin ? "Rimuovi Admin" : "Rendi Admin"}
+                        </button>
+                      )}
+                      {u.tipo === "amministratore" && u.canManage && (
+                        <button type="button" className="rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-800"
+                          onClick={() => setProfilo({ _id: u._id, nome: u.nome, cognome: u.cognome || "", email: u.email, ruolo: u.ruolo })}>
+                          Modifica ruolo e profilo
                         </button>
                       )}
                       {canToggleStatus(u) && (
@@ -368,10 +426,10 @@ export default function GestioneUtenti() {
                       )}
                       <button
                         onClick={() => openModal(u)}
-                        disabled={u._id === session?.user?.id}
+                        disabled={!u.canManage}
                         title={
-                          u._id === session?.user?.id
-                            ? "Non puoi modificare la tua password da qui"
+                          !u.canManage
+                            ? "Accesso riservato"
                             : "Imposta nuova password"
                         }
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
