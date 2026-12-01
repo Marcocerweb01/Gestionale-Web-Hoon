@@ -540,6 +540,79 @@ const createDefaultInterview = () => ({
   fileUtili: '',
 });
 
+function AddLinkedEcommerce({ projectId, onCreated }) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(event) {
+    event.preventDefault();
+    if (saving) return;
+    const fields = new FormData(event.currentTarget);
+    setSaving(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/collaborazioni-webdesign-v2/crea', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          progettoVetrinaId: projectId,
+          dataInizioContratto: fields.get('avvio'),
+          note: fields.get('note'),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Creazione non riuscita.');
+      onCreated(data);
+    } catch (failure) {
+      setError(failure.message || 'Creazione non riuscita.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="rounded-lg border border-violet-200 px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:outline-violet-600"
+      >
+        Aggiungi e-commerce
+      </button>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3 rounded-xl border border-violet-200 bg-violet-50 p-4">
+      <h4 className="font-semibold text-gray-900">Nuova collaborazione e-commerce</h4>
+      <p className="text-sm text-gray-700">
+        Il cliente e i referenti sono quelli della vetrina. La nuova data di avvio determina la consegna prevista dello shop.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid content-start gap-1 text-sm font-medium text-gray-900">
+          Data di avvio
+          <input name="avvio" type="date" required disabled={saving} className="rounded-lg border border-gray-300 bg-white px-3 py-2 focus-visible:outline-violet-600" />
+        </label>
+        <label className="grid gap-1 text-sm font-medium text-gray-900">
+          Note (facoltative)
+          <textarea name="note" rows={2} disabled={saving} className="rounded-lg border border-gray-300 bg-white px-3 py-2 focus-visible:outline-violet-600" />
+        </label>
+      </div>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={saving} className="rounded-lg bg-violet-700 px-3 py-2 text-sm font-semibold text-white hover:bg-violet-800 focus-visible:outline-violet-600 disabled:opacity-60">
+          {saving ? 'Creazione in corso…' : 'Crea e-commerce'}
+        </button>
+        <button type="button" disabled={saving} onClick={() => { setOpen(false); setError(''); }} className="rounded-lg px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-violet-100 focus-visible:outline-violet-600">
+          Annulla
+        </button>
+      </div>
+    </form>
+  );
+}
+
 const TimelineWebDesignerV2 = ({ userId, showProjectTabs = false }) => {
   const { data: session } = useSession();
   const [projectTab, setProjectTab] = useState('attive');
@@ -552,6 +625,7 @@ const TimelineWebDesignerV2 = ({ userId, showProjectTabs = false }) => {
   const [openPublicationChecklist, setOpenPublicationChecklist] = useState({});
   const [deletingId, setDeletingId] = useState(null);
   const [deleteError, setDeleteError] = useState('');
+  const [createdProject, setCreatedProject] = useState(null);
   const isAdministrator = session?.user?.role === 'amministratore';
   const isAdminView =
     session?.user?.role === 'amministratore' || session?.user?.role === 'segretaria';
@@ -850,12 +924,33 @@ const TimelineWebDesignerV2 = ({ userId, showProjectTabs = false }) => {
           {projectTab === 'completate' ? 'Nessuna collaborazione completata.' : 'Nessuna collaborazione attiva.'}
         </p>
       )}
+      {createdProject && collaborazioni.some((item) => item._id === createdProject._id) && (
+        <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+          E-commerce creato. Consegna prevista il {formatDate(parseProjectDate(createdProject.consegna.dataPrevista))}.
+        </p>
+      )}
       {deleteError && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
           {deleteError}
         </div>
       )}
       {projectTab !== 'design' && visibleProjects.map((collab) => {
+        const relatedEcommerce = collaborazioni.find((item) => item.progettoVetrina === collab._id);
+        const linkedProjectAction = collab.progettoVetrina ? (
+          <p className="text-sm text-gray-700">E-commerce collegato a un progetto vetrina.</p>
+        ) : relatedEcommerce ? (
+          <p className="text-sm text-gray-700">E-commerce collegato a questa vetrina.</p>
+        ) : isAdminView && collab.tipoProgetto === 'vetrina' && (
+          <AddLinkedEcommerce
+            projectId={collab._id}
+            onCreated={(project) => {
+              const created = { ...project, cliente: collab.cliente, webDesigner: collab.webDesigner, designCollaboratore: collab.designCollaboratore };
+              setCollaborazioni((current) => [created, ...current.filter((item) => item._id !== created._id)]);
+              setCreatedProject(created);
+              setProjectTab('attive');
+            }}
+          />
+        );
         const deleteAction = isAdministrator && (
           <button
             type="button"
@@ -875,6 +970,7 @@ const TimelineWebDesignerV2 = ({ userId, showProjectTabs = false }) => {
               userId={userId}
               isStaff={isAdminView}
               deleteAction={deleteAction}
+              linkedProjectAction={linkedProjectAction}
               onStatusChange={(stato) =>
                 setCollaborazioni((current) =>
                   current.map((item) => item._id === collab._id ? { ...item, stato } : item)
@@ -1027,6 +1123,7 @@ const TimelineWebDesignerV2 = ({ userId, showProjectTabs = false }) => {
             {/* ── Body (collassabile) ── */}
             {isOpen && (
               <div className="p-6 space-y-8">
+                {linkedProjectAction}
 
                 <div className="flex flex-col gap-3 rounded-xl border border-orange-200 bg-orange-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -1104,6 +1201,7 @@ const TimelineWebDesignerV2 = ({ userId, showProjectTabs = false }) => {
                       </span>
                       <select
                         value={collab.tipoProgetto || 'vetrina'}
+                        disabled={Boolean(relatedEcommerce)}
                         onChange={(e) =>
                           handleProjectDetailUpdate(collab._id, 'tipoProgetto', e.target.value)
                         }

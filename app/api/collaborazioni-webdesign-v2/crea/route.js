@@ -24,8 +24,25 @@ export async function POST(req) {
       return new Response(JSON.stringify({ message: 'Non autorizzato' }), { status: 403 });
     }
 
-    const { tipoProgetto, clienteId, webDesignerId, designCollaboratoreId, note, dataInizioContratto } =
-      await req.json();
+    const { note, dataInizioContratto, progettoVetrinaId, ...body } = await req.json();
+    let { tipoProgetto, clienteId, webDesignerId, designCollaboratoreId } = body;
+    if (progettoVetrinaId !== undefined) {
+      if (!isObjectIdOrHexString(progettoVetrinaId)) {
+        return Response.json({ message: 'Progetto vetrina non valido' }, { status: 400 });
+      }
+      const vetrina = await CollaborazioneWebDesignV2.findOne({
+        _id: progettoVetrinaId,
+        tipoProgetto: 'vetrina',
+        progettoVetrina: { $exists: false },
+      }).select('cliente webDesigner designCollaboratore').lean();
+      if (!vetrina) {
+        return Response.json({ message: 'Progetto vetrina non trovato' }, { status: 404 });
+      }
+      tipoProgetto = 'e-commerce';
+      clienteId = String(vetrina.cliente);
+      webDesignerId = String(vetrina.webDesigner);
+      designCollaboratoreId = vetrina.designCollaboratore?.toString();
+    }
 
     if (!tipoProgetto || !clienteId || !webDesignerId || !dataInizioContratto) {
       return new Response(JSON.stringify({ message: 'Dati mancanti' }), { status: 400 });
@@ -65,10 +82,15 @@ export async function POST(req) {
       projectType: normalizedProjectType,
       operationalStart: dataInizioContratto,
     });
+    if (!workflow.consegna.dataPrevista) {
+      return Response.json({ message: 'Data di avvio non valida' }, { status: 400 });
+    }
+    if (progettoVetrinaId) await CollaborazioneWebDesignV2.init();
     const seo = await findSeoAssignee();
     const nuovaCollaborazione = await CollaborazioneWebDesignV2.create({
       ...workflow,
       tipoProgetto: normalizedProjectType,
+      progettoVetrina: progettoVetrinaId,
       cliente: clienteId,
       webDesigner: webDesignerId,
       designCollaboratore,
@@ -135,6 +157,12 @@ export async function POST(req) {
       { status: 201 }
     );
   } catch (error) {
+    if (error.code === 11000 && error.keyPattern?.progettoVetrina) {
+      return Response.json(
+        { message: 'Esiste già un e-commerce collegato a questa vetrina.' },
+        { status: 409 }
+      );
+    }
     console.error('Errore durante la creazione della collaborazione v2:', error);
     return new Response(JSON.stringify({ message: error.message || 'Errore interno al server' }), {
       status: 500,

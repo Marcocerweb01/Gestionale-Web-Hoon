@@ -227,6 +227,12 @@ export async function PATCH(req, { params }) {
     if (body.note !== undefined) updatePayload.note = body.note;
     if (body.stato !== undefined) updatePayload.stato = body.stato;
     if (body.tipoProgetto !== undefined) {
+      if (collaborationToUpdate.progettoVetrina && body.tipoProgetto !== 'e-commerce') {
+        return Response.json(
+          { message: 'Un e-commerce collegato deve mantenere il tipo E-commerce.' },
+          { status: 400 }
+        );
+      }
       if (!VALID_PROJECT_TYPES.includes(body.tipoProgetto)) {
         return new Response(JSON.stringify({ message: 'Tipo progetto non valido' }), {
           status: 400,

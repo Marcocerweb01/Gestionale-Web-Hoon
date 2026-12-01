@@ -74,7 +74,7 @@ const progressOf = calculateTaskCollectionProgress;
 const inputClass =
   'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400';
 
-export default function WebDesignV2StandardWorkflow({ initialProject, userId, isStaff, onStatusChange, deleteAction }) {
+export default function WebDesignV2StandardWorkflow({ initialProject, userId, isStaff, onStatusChange, deleteAction, linkedProjectAction }) {
   const [project, setProject] = useState(initialProject);
   const [open, setOpen] = useState(false);
   const [openPhases, setOpenPhases] = useState({ struttura: true });
@@ -483,7 +483,7 @@ export default function WebDesignV2StandardWorkflow({ initialProject, userId, is
               {project.cliente?.etichetta || project.aziendaRagioneSociale}
             </h3>
             <p className="text-xs text-gray-600">
-              {isWeeklyWorkflow ? '3 settimane · 45 attività' : 'Workflow 15 giorni'} · avvio operativo {formatDate(project.dataAvvioOperativo)}
+              {project.tipoProgetto === 'e-commerce' ? 'E-commerce' : 'Sito vetrina'} · {isWeeklyWorkflow ? '3 settimane · 45 attività' : 'Workflow 15 giorni'} · avvio operativo {formatDate(project.dataAvvioOperativo)}
             </p>
           </div>
         </div>
@@ -495,6 +495,7 @@ export default function WebDesignV2StandardWorkflow({ initialProject, userId, is
 
       {open && (
         <div id={`workflow-${project._id}`} className="space-y-6 border-t border-gray-200 p-4 sm:p-6">
+          {linkedProjectAction}
           <div aria-live="polite" className="empty:hidden text-sm">
             {saving && <span className="font-medium text-violet-700">Salvataggio in corso…</span>}
             {!saving && messageScope === 'global' && message && (

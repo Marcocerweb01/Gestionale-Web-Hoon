@@ -192,6 +192,7 @@ const CollaborazioneWebDesignV2Schema = new Schema(
       enum: ['vetrina', 'e-commerce'],
       required: true,
     },
+    progettoVetrina: { type: Schema.Types.ObjectId, ref: 'CollaborazioneWebDesignV2' },
     cliente: { type: Schema.Types.ObjectId, ref: 'Azienda', required: true },
     webDesigner: { type: Schema.Types.ObjectId, ref: 'Collaboratore', required: true },
     designCollaboratore: { type: Schema.Types.ObjectId, ref: 'Collaboratore' },
@@ -226,6 +227,11 @@ const CollaborazioneWebDesignV2Schema = new Schema(
     },
   },
   { timestamps: true }
+);
+
+CollaborazioneWebDesignV2Schema.index(
+  { progettoVetrina: 1 },
+  { unique: true, partialFilterExpression: { progettoVetrina: { $type: 'objectId' } } }
 );
 
 const CollaborazioneWebDesignV2 =
