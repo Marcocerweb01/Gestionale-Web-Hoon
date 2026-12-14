@@ -2,8 +2,11 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { ValutazioniAmministratore } from "@/Components/ValutazioniSocial";
 
 const ListaClienti = ({ id, amministratore }) => {
+  const { data: session } = useSession();
   const [data, setData] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -808,18 +811,19 @@ const ListaClienti = ({ id, amministratore }) => {
     </div>
   );
   
-  if (data.length === 0) return (
-    <div className="text-center p-12">
-      <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-        <span className="text-2xl">📊</span>
-      </div>
-      <p className="text-gray-500 text-lg">Nessuna collaborazione trovata.</p>
-    </div>
-  );
+  const mostraValutazioni = amministratore && session?.user?.role === "amministratore";
 
   return (
     <div className="space-y-6">
-      {amministratore ? <DesktopView /> : <MobileView />}
+      {mostraValutazioni && <ValutazioniAmministratore key={id} collaboratore={id} clienti={data} />}
+      {data.length === 0 ? (
+        <div className="text-center p-12">
+          <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <span className="text-2xl">📊</span>
+          </div>
+          <p className="text-gray-500 text-lg">Nessuna collaborazione trovata.</p>
+        </div>
+      ) : amministratore ? <DesktopView /> : <MobileView />}
     </div>
   );
 };

@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef, use } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { ValutazioniNelFeed } from "@/Components/ValutazioniSocial";
 import { useSession } from "next-auth/react";
 import { Menu } from "lucide-react";
 import { 
@@ -519,6 +520,14 @@ const FeedPage = ({ params }) => {
               </div>
             </div>
           </div>
+
+          {selectedCollaborationId && (session?.user?.role === "amministratore" || session?.user?.id === collaboratoreId) && (
+            <ValutazioniNelFeed
+              key={selectedCollaborationId}
+              collaboratore={collaboratoreId}
+              collaborazione={selectedCollaborationId}
+            />
+          )}
 
           {/* Chat Messages Area - Mobile Optimized Full Height */}
           <div 
