@@ -224,6 +224,7 @@ const ListaClienti = ({ id, amministratore }) => {
           post_ig_fb_fatti: tempData.post_ig_fb_fatti,
           post_tiktok_fatti: tempData.post_tiktok_fatti,
           post_linkedin_fatti: tempData.post_linkedin_fatti,
+          post_youtube_fatti: tempData.post_youtube_fatti,
         }),
       });
 
@@ -302,6 +303,10 @@ const ListaClienti = ({ id, amministratore }) => {
                 <svg className="w-4 h-4 mx-auto text-blue-700" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
               </th>
               <th className="px-2 py-3 text-center text-xs font-semibold text-green-700 bg-green-50 w-[5%]" title="Trimestrale LinkedIn">📊</th>
+              <th className="px-2 py-3 text-center text-xs font-semibold text-gray-900 w-[6%]" title="Post YouTube">
+                YT
+              </th>
+              <th className="px-2 py-3 text-center text-xs font-semibold text-green-700 bg-green-50 w-[5%]" title="Trimestrale YouTube">📊</th>
               <th className="px-2 py-3 text-center text-xs font-semibold text-orange-700 bg-orange-50 w-[5%]" title="Problemi">⚠️</th>
               <th className="px-2 py-3 text-center text-xs font-semibold text-red-700 bg-red-50 w-[5%]" title="Post Mancanti">📱</th>
               <th className="px-2 py-3 text-center text-xs font-semibold text-gray-900 w-[6%]">App.</th>
@@ -472,7 +477,50 @@ const ListaClienti = ({ id, amministratore }) => {
                     </span>
                   )}
                 </td>
-                
+
+                {/* YouTube */}
+                <td className="px-2 py-2 text-center">
+                {editingRow === row.id ? (
+                  row.postYoutube === 0 ? (
+                    <span className="text-gray-400 text-xs">-</span>
+                  ) : (
+                    <div className="flex items-center justify-center space-x-1">
+                      <button
+                        className="w-6 h-6 rounded bg-red-100 hover:bg-red-200 text-red-600 font-bold text-xs transition-colors disabled:opacity-50"
+                        onClick={() => handleDecrement("post_youtube_fatti")}
+                        disabled={saving}
+                      >-</button>
+                      <span className="px-1 bg-gray-100 rounded text-xs font-medium min-w-[2rem] text-center">
+                        {tempData.post_youtube_fatti || 0}
+                      </span>
+                      <button
+                        className="w-6 h-6 rounded bg-green-100 hover:bg-green-200 text-green-600 font-bold text-xs transition-colors disabled:opacity-50"
+                        onClick={() => handleIncrement("post_youtube_fatti")}
+                        disabled={saving}
+                      >+</button>
+                    </div>
+                  )
+                ) : row.postYoutube === 0 ? (
+                  <span className="text-gray-400 text-xs">-</span>
+                ) : (
+                  <span className="text-sm">
+                    <span className="font-medium">{row.post_youtube_fatti}</span>
+                    <span className="text-gray-500">/{row.postYoutube}</span>
+                  </span>
+                )}
+                </td>
+
+                {/* Trimestrale YouTube */}
+                <td className="px-2 py-2 text-center bg-green-50">
+                  {row.postYoutube === 0 ? (
+                    <span className="text-gray-400 text-xs">-</span>
+                  ) : (
+                    <span className="inline-flex items-center px-1.5 py-0.5 bg-green-100 text-green-800 text-xs font-bold rounded">
+                      {row.youtube_trim_fatti || 0}/{row.youtube_trim_totali || 0}
+                    </span>
+                  )}
+                </td>
+
                 {/* Colonna Problemi */}
                 <td className="px-2 py-2 text-center bg-orange-50">
                   <span className="inline-flex items-center px-1.5 py-0.5 bg-orange-100 text-orange-800 text-xs font-medium rounded">
@@ -711,6 +759,34 @@ const ListaClienti = ({ id, amministratore }) => {
               )}
             </div>
             
+            <div className="bg-gray-50 rounded-lg p-3">
+              <p className="text-sm font-medium text-gray-600 mb-2">Post YouTube:</p>
+              {editingRow === row.id ? (
+                row.postYoutube === 0 ? (
+                  <span className="text-gray-500 italic">Non disponibile</span>
+                ) : (
+                  <CounterEditor
+                    value={tempData.post_youtube_fatti}
+                    valuetot={tempData.postYoutube}
+                    onIncrement={() => handleIncrement("post_youtube_fatti")}
+                    onDecrement={() => handleDecrement("post_youtube_fatti")}
+                    disabled={saving}
+                  />
+                )
+              ) : (
+                <p className="text-lg">
+                  {row.postYoutube === 0 ? (
+                    <span className="text-gray-500 italic">Non disponibile</span>
+                  ) : (
+                    <>
+                      <span className="font-semibold text-gray-900">{row.post_youtube_fatti}</span>
+                      <span className="text-gray-500"> / {row.postYoutube}</span>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+
             {/* Sezione Problemi e Post Mancanti */}
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
@@ -730,7 +806,7 @@ const ListaClienti = ({ id, amministratore }) => {
             {/* Sezione Valutazione Trimestrale */}
             <div className="bg-green-50 rounded-lg p-3 border border-green-200">
               <p className="text-sm font-semibold text-green-700 mb-2">📈 Valutazione Trimestrale per Tipo</p>
-              <div className="grid grid-cols-3 gap-2 mb-2">
+              <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-green-100 rounded p-2 border border-green-300">
                   <p className="text-xs text-green-700 mb-1">Instagram</p>
                   <span className="inline-flex items-center px-2 py-1 bg-green-200 text-green-800 text-sm font-bold rounded">
@@ -747,6 +823,12 @@ const ListaClienti = ({ id, amministratore }) => {
                   <p className="text-xs text-green-700 mb-1">LinkedIn</p>
                   <span className="inline-flex items-center px-2 py-1 bg-green-200 text-green-800 text-sm font-bold rounded">
                     {row.linkedin_trim_fatti || 0}/{row.linkedin_trim_totali || 0}
+                  </span>
+                </div>
+                <div className="bg-green-100 rounded p-2 border border-green-300">
+                  <p className="text-xs text-green-700 mb-1">YouTube</p>
+                  <span className="inline-flex items-center px-2 py-1 bg-green-200 text-green-800 text-sm font-bold rounded">
+                    {row.youtube_trim_fatti || 0}/{row.youtube_trim_totali || 0}
                   </span>
                 </div>
               </div>

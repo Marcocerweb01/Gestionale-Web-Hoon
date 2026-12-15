@@ -9,7 +9,7 @@ export async function PATCH(req, { params }) {
   
       const { collaborazioneId } = resolvedParams;
       console.log(resolvedParams)
-      const { post_ig_fb_fatti, post_tiktok_fatti, post_linkedin_fatti } = await req.json();
+      const { post_ig_fb_fatti, post_tiktok_fatti, post_linkedin_fatti, post_youtube_fatti } = await req.json();
   
       if (!mongoose.Types.ObjectId.isValid(collaborazioneId)) {
         return new Response(JSON.stringify({ message: "ID collaborazione non valido" }), { status: 400 });
@@ -34,18 +34,23 @@ export async function PATCH(req, { params }) {
       const newPostLinkedin = post_linkedin_fatti !== undefined ? Number(post_linkedin_fatti) : oldPostLinkedin;
       const diffPostLinkedin = newPostLinkedin - oldPostLinkedin;
 
+      const oldPostYoutube = currentCollab.post_youtube_fatti || 0;
+      const newPostYoutube = post_youtube_fatti !== undefined ? Number(post_youtube_fatti) : oldPostYoutube;
+      const diffPostYoutube = newPostYoutube - oldPostYoutube;
+
       // Differenza totale per il trimestrale (somma di tutti i tipi di post)
-      const diffTotalePosts = diffPostIgFb + diffPostTiktok + diffPostLinkedin;
+      const diffTotalePosts = diffPostIgFb + diffPostTiktok + diffPostLinkedin + diffPostYoutube;
 
       const updateData = {
         ...(post_ig_fb_fatti !== undefined && { post_ig_fb_fatti: Number(post_ig_fb_fatti) }),
         ...(post_tiktok_fatti !== undefined && { post_tiktok_fatti: Number(post_tiktok_fatti) }),
         ...(post_linkedin_fatti !== undefined && { post_linkedin_fatti: Number(post_linkedin_fatti) }),
+        ...(post_youtube_fatti !== undefined && { post_youtube_fatti: Number(post_youtube_fatti) }),
       };
 
       // Se c'è una differenza nei post, aggiorna anche i trimestrali per tipo E post_totali
       let collaborazione;
-      if (diffPostIgFb !== 0 || diffPostTiktok !== 0 || diffPostLinkedin !== 0) {
+      if (diffPostIgFb !== 0 || diffPostTiktok !== 0 || diffPostLinkedin !== 0 || diffPostYoutube !== 0) {
         collaborazione = await Collaborazione.findByIdAndUpdate(
           collaborazioneId, 
           {
@@ -56,7 +61,8 @@ export async function PATCH(req, { params }) {
               // Incrementi separati per tipo
               instagram_trim_fatti: diffPostIgFb,
               tiktok_trim_fatti: diffPostTiktok,
-              linkedin_trim_fatti: diffPostLinkedin
+              linkedin_trim_fatti: diffPostLinkedin,
+              youtube_trim_fatti: diffPostYoutube
             }
           }, 
           { new: true }

@@ -37,7 +37,9 @@ export async function GET(req) {
         post_tiktok_mensili: c.post_tiktok || 0,
         post_tiktok_fatti: c.post_tiktok_fatti || 0,
         post_linkedin_mensili: c.post_linkedin || 0,
+        post_youtube_mensili: c.post_youtube || 0,
         post_linkedin_fatti: c.post_linkedin_fatti || 0,
+        post_youtube_fatti: c.post_youtube_fatti || 0,
         // Campi TOTALI (che non si azzerano mai)
         post_totali: c.post_totali || 0,
         post_totali_previsti: c.post_totali_previsti || 0,
@@ -54,7 +56,9 @@ export async function GET(req) {
         tiktok_trim_totali: c.tiktok_trim_totali || 0,
         // Campi trimestrali LinkedIn
         linkedin_trim_fatti: c.linkedin_trim_fatti || 0,
+        youtube_trim_fatti: c.youtube_trim_fatti || 0,
         linkedin_trim_totali: c.linkedin_trim_totali || 0,
+        youtube_trim_totali: c.youtube_trim_totali || 0,
         // Campi appuntamenti trimestrali
         appuntamenti_trim_fatti: c.appuntamenti_trimestrale_fatti || 0,
         appuntamenti_trim_totali: c.appuntamenti_trimestrale_totali || 0,

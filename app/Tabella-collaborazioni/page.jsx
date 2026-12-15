@@ -110,6 +110,7 @@ const TabellaCollaborazioni = () => {
             `"${collaborazione.post_ig_fb_fatti || 0}/${collaborazione.post_ig_fb || 0}"`,
             `"${collaborazione.post_tiktok_fatti || 0}/${collaborazione.post_tiktok || 0}"`,
             `"${collaborazione.post_linkedin_fatti || 0}/${collaborazione.post_linkedin || 0}"`,
+            `"${collaborazione.post_youtube_fatti || 0}/${collaborazione.post_youtube || 0}"`,
             collaborazione.post_totali || 0,
             collaborazione.appuntamenti_totali || 0,
             `"${collaborazione.data_inizio_contratto ? new Date(collaborazione.data_inizio_contratto).toLocaleDateString('it-IT') : ''}"`,
@@ -119,7 +120,7 @@ const TabellaCollaborazioni = () => {
       }
     });
 
-    const headers = ["Collaboratore", "Email", "Ruolo", "Cliente", "Email Cliente", "Appuntamenti", "Post IG/FB", "Post TikTok", "Post LinkedIn", "Post Totali", "App. Totali", "Inizio Contratto", "Note"];
+    const headers = ["Collaboratore", "Email", "Ruolo", "Cliente", "Email Cliente", "Appuntamenti", "Post IG/FB", "Post TikTok", "Post LinkedIn", "Post YouTube", "Post Totali", "App. Totali", "Inizio Contratto", "Note"];
     const csvContent = [
       headers.join(","),
       ...righeCSV.map(row => row.join(","))
@@ -346,7 +347,7 @@ const TabellaCollaborazioni = () => {
                               </div>
                               
                               {/* Post Mensili */}
-                              <div className="grid grid-cols-3 gap-0.5 text-center text-[9px]">
+                              <div className="grid grid-cols-4 gap-0.5 text-center text-[9px]">
                                 <div className="bg-pink-100 rounded px-1 py-0.5">
                                   <div className="text-pink-600">IG/FB</div>
                                   <div className="font-bold">{collaborazione.post_ig_fb_fatti}/{collaborazione.post_ig_fb}</div>
@@ -358,6 +359,12 @@ const TabellaCollaborazioni = () => {
                                 <div className="bg-blue-100 rounded px-1 py-0.5">
                                   <div className="text-blue-600">LinkedIn</div>
                                   <div className="font-bold">{collaborazione.post_linkedin_fatti}/{collaborazione.post_linkedin}</div>
+                                  <div className="font-bold">{collaborazione.post_youtube_fatti}/{collaborazione.post_youtube}</div>
+                                </div>
+                                <div className="bg-red-100 rounded px-1 py-0.5">
+                                  <div className="text-red-600">YouTube</div>
+                                  <div className="font-bold">{collaborazione.post_youtube_fatti}/{collaborazione.post_youtube}</div>
+                                  <div className="font-bold">{collaborazione.post_youtube_fatti}/{collaborazione.post_youtube}</div>
                                 </div>
                               </div>
                             </div>

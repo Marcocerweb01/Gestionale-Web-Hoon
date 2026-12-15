@@ -19,7 +19,7 @@ export async function POST(req) {
       const appuntamentiMensili = collab.numero_appuntamenti || 0;
       
       // Post totali trimestrali = post mensili (primo mese)
-      const postMensili = (collab.post_ig_fb || 0) + (collab.post_tiktok || 0) + (collab.post_linkedin || 0);
+      const postMensili = (collab.post_ig_fb || 0) + (collab.post_tiktok || 0) + (collab.post_linkedin || 0) + (collab.post_youtube || 0);
 
       return {
         updateOne: {

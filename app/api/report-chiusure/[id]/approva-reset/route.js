@@ -41,13 +41,14 @@ export async function POST(req, { params }) {
           filter: { _id: row.collaborazioneId },
           update: {
             $inc: {
-              valutazione_trimestrale_totali: row.instagramMensili + row.tiktokMensili + row.linkedinMensili,
+              valutazione_trimestrale_totali: row.instagramMensili + row.tiktokMensili + row.linkedinMensili + (row.youtubeMensili ?? 0),
               appuntamenti_trimestrale_totali: row.appuntamentiMensili,
               instagram_trim_totali: row.instagramMensili,
               tiktok_trim_totali: row.tiktokMensili,
               linkedin_trim_totali: row.linkedinMensili,
+              youtube_trim_totali: row.youtubeMensili ?? 0,
             },
-            $set: { post_ig_fb_fatti: 0, post_tiktok_fatti: 0, post_linkedin_fatti: 0, appuntamenti_fatti: 0 },
+            $set: { post_ig_fb_fatti: 0, post_tiktok_fatti: 0, post_linkedin_fatti: 0, post_youtube_fatti: 0, appuntamenti_fatti: 0 },
           },
         },
       }));
@@ -61,6 +62,7 @@ export async function POST(req, { params }) {
           instagram_trim_fatti: 0, instagram_trim_totali: 0,
           tiktok_trim_fatti: 0, tiktok_trim_totali: 0,
           linkedin_trim_fatti: 0, linkedin_trim_totali: 0,
+          youtube_trim_fatti: 0, youtube_trim_totali: 0,
         } }
       );
     }

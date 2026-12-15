@@ -22,7 +22,7 @@ export async function POST(req) {
       // Calcoliamo i FATTI contando effettivamente dal database
       // Per i post: somma di tutti i post_*_fatti attuali (che non sono mai stati azzerati nel vecchio sistema)
       // Per ora usiamo i valori mensili come base (potrebbero non essere accurati)
-      const postFatti = (collab.post_ig_fb_fatti || 0) + (collab.post_tiktok_fatti || 0) + (collab.post_linkedin_fatti || 0);
+      const postFatti = (collab.post_ig_fb_fatti || 0) + (collab.post_tiktok_fatti || 0) + (collab.post_linkedin_fatti || 0) + (collab.post_youtube_fatti || 0);
       
       // Per gli appuntamenti: contiamo tutte le note di tipo appuntamento per questa collaborazione
       const appuntamentiFatti = await Nota.countDocuments({

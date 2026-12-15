@@ -22,8 +22,9 @@ export async function POST(req) {
       const postIg = collab.post_ig_fb || 0;
       const postTiktok = collab.post_tiktok || 0;
       const postLinkedin = collab.post_linkedin || 0;
+      const postYoutube = collab.post_youtube || 0;
       const appuntamenti = collab.numero_appuntamenti || 0;
-      const postTotali = postIg + postTiktok + postLinkedin;
+      const postTotali = postIg + postTiktok + postLinkedin + postYoutube;
 
       return {
         updateOne: {
@@ -34,6 +35,7 @@ export async function POST(req) {
               post_ig_fb_fatti: 0,
               post_tiktok_fatti: 0,
               post_linkedin_fatti: 0,
+              post_youtube_fatti: 0,
               appuntamenti_fatti: 0,
               // Azzera contatori trimestrali fatti
               valutazione_trimestrale_fatti: 0,
@@ -41,12 +43,14 @@ export async function POST(req) {
               instagram_trim_fatti: 0,
               tiktok_trim_fatti: 0,
               linkedin_trim_fatti: 0,
+              youtube_trim_fatti: 0,
               // Setta i totali trimestrali = valori mensili pianificati (primo mese)
               valutazione_trimestrale_totali: postTotali,
               appuntamenti_trimestrale_totali: appuntamenti,
               instagram_trim_totali: postIg,
               tiktok_trim_totali: postTiktok,
               linkedin_trim_totali: postLinkedin,
+              youtube_trim_totali: postYoutube,
             },
           },
         },

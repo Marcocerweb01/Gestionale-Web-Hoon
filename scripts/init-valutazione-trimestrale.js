@@ -25,7 +25,9 @@ const CollaborazioneSchema = new mongoose.Schema({
   post_tiktok: Number,
   post_tiktok_fatti: Number,
   post_linkedin: Number,
+  post_youtube: Number,
   post_linkedin_fatti: Number,
+  post_youtube_fatti: Number,
   numero_appuntamenti: Number,
   appuntamenti_fatti: Number,
   valutazione_trimestrale_fatti: Number,
@@ -64,9 +66,9 @@ async function initValutazioneTrimestrale() {
     
     for (const collab of collaborazioni) {
       // Fatti = somma di tutti i tipi di post fatti attuali
-      const postFatti = (collab.post_ig_fb_fatti || 0) + (collab.post_tiktok_fatti || 0) + (collab.post_linkedin_fatti || 0);
+      const postFatti = (collab.post_ig_fb_fatti || 0) + (collab.post_tiktok_fatti || 0) + (collab.post_linkedin_fatti || 0) + (collab.post_youtube_fatti || 0);
       // Totali = somma di tutti i tipi di post previsti
-      const postTotali = (collab.post_ig_fb || 0) + (collab.post_tiktok || 0) + (collab.post_linkedin || 0);
+      const postTotali = (collab.post_ig_fb || 0) + (collab.post_tiktok || 0) + (collab.post_linkedin || 0) + (collab.post_youtube || 0);
       
       // Appuntamenti - fatti restano quelli attuali, totali sono quelli mensili previsti
       const appuntamentiFatti = collab.appuntamenti_fatti || 0;

@@ -139,6 +139,7 @@ const handleDelete = async (rowId) => {
       postIg_fb: rowData.postIg_fb || 0,
       postTiktok: rowData.postTiktok || 0,
       postLinkedin: rowData.postLinkedin || 0,
+      postYoutube: rowData.postYoutube || 0,
       post_totali_previsti: rowData.post_totali_previsti || 0,
       appuntamenti_totali_previsti: rowData.appuntamenti_totali_previsti || 0,
       durata_contratto: rowData.durata_contratto || '',
@@ -164,6 +165,7 @@ const handleDelete = async (rowId) => {
         post_ig_fb: tempPostData.postIg_fb,
         post_tiktok: tempPostData.postTiktok,
         post_linkedin: tempPostData.postLinkedin,
+        post_youtube: tempPostData.postYoutube,
         post_totali_previsti: tempPostData.post_totali_previsti,
         appuntamenti_totali_previsti: tempPostData.appuntamenti_totali_previsti,
         durata_contratto: tempPostData.durata_contratto || null,
@@ -524,6 +526,7 @@ const handleDelete = async (rowId) => {
                   { key: "postIg_fb", label: "IG & FB", emoji: "📸", color: "text-pink-600" },
                   { key: "postTiktok", label: "TikTok", emoji: "🎵", color: "text-gray-900" },
                   { key: "postLinkedin", label: "LinkedIn", emoji: "💼", color: "text-blue-700" },
+                  { key: "postYoutube", label: "YouTube (YT)", emoji: "▶️", color: "text-red-700" },
                 ].map(({ key, label, emoji, color }) => (
                   <div key={key} className="bg-gray-50 rounded-lg p-3 text-center">
                     <p className="text-xs text-gray-500 uppercase mb-2">{emoji} {label}</p>

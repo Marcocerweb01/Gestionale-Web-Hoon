@@ -56,6 +56,10 @@ const CollaborazioneSchema = new Schema(
     post_linkedin: {
       type: Number,
     },
+    post_youtube: {
+      type: Number,
+      default: 0,
+    },
     post_ig_fb_fatti: {
       type: Number,
       default: 0,
@@ -65,6 +69,10 @@ const CollaborazioneSchema = new Schema(
       default: 0,
     },
     post_linkedin_fatti: {
+      type: Number,
+      default: 0,
+    },
+    post_youtube_fatti: {
       type: Number,
       default: 0,
     },
@@ -136,7 +144,15 @@ const CollaborazioneSchema = new Schema(
       type: Number,
       default: 0,
     },
+    youtube_trim_fatti: {
+      type: Number,
+      default: 0,
+    },
     linkedin_trim_totali: {
+      type: Number,
+      default: 0,
+    },
+    youtube_trim_totali: {
       type: Number,
       default: 0,
     },

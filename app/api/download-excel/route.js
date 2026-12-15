@@ -88,7 +88,7 @@ export async function GET() {
     const currentYear = today.getFullYear();
     const currentMonthName = `${monthNames[currentMonth]} ${currentYear}`;
     const titleRow = worksheet.addRow([`Collaborazioni - ${currentMonthName}`]);
-    worksheet.mergeCells(`A${titleRow.number}:G${titleRow.number}`);
+    worksheet.mergeCells(`A${titleRow.number}:H${titleRow.number}`);
     titleRow.font = { size: 16, bold: true };
     titleRow.alignment = { horizontal: "center" };
 
@@ -103,7 +103,8 @@ export async function GET() {
       "Appuntamenti Fatti",
       "Post IG",
       "Post TikTok", 
-      "Post LinkedIn"
+      "Post LinkedIn",
+      "Post YouTube",
     ]);
     headerRow.font = { bold: true };
     headerRow.alignment = { horizontal: "center" };
@@ -116,6 +117,7 @@ export async function GET() {
     worksheet.getColumn(5).width = 15; // Post IG
     worksheet.getColumn(6).width = 15; // Post TikTok
     worksheet.getColumn(7).width = 15; // Post LinkedIn
+    worksheet.getColumn(8).width = 15; // Post YouTube
 
     // Prepara i dati per Excel
     const rowsData = collaborazioni
@@ -130,7 +132,8 @@ export async function GET() {
           appuntamentiFatti: appuntamentiFatti,
           postIG: `${collab.post_ig_fb_fatti || 0}/${collab.post_ig_fb || 0}`,
           postTikTok: `${collab.post_tiktok_fatti || 0}/${collab.post_tiktok || 0}`,
-          postLinkedIn: `${collab.post_linkedin_fatti || 0}/${collab.post_linkedin || 0}`
+          postLinkedIn: `${collab.post_linkedin_fatti || 0}/${collab.post_linkedin || 0}`,
+          postYouTube: `${collab.post_youtube_fatti || 0}/${collab.post_youtube || 0}`,
         };
       });
 
@@ -146,7 +149,8 @@ export async function GET() {
         row.appuntamentiFatti,
         row.postIG,
         row.postTikTok,
-        row.postLinkedIn
+        row.postLinkedIn,
+        row.postYouTube,
       ]);
     });
 

@@ -977,6 +977,7 @@ async function ensureSmmService(db, item, agenziaId, aziendaId, collaborazioneId
   }
   if ((item.post_tiktok || 0) > 0 || (item.post_tiktok_fatti || 0) > 0) platforms.push("tiktok");
   if ((item.post_linkedin || 0) > 0 || (item.post_linkedin_fatti || 0) > 0) platforms.push("linkedin");
+  if ((item.post_youtube || 0) > 0 || (item.post_youtube_fatti || 0) > 0) platforms.push("youtube");
 
   const doc = {
     _id: new mongoose.Types.ObjectId(),
@@ -988,7 +989,8 @@ async function ensureSmmService(db, item, agenziaId, aziendaId, collaborazioneId
       postIgFbPrevistiMese: item.post_ig_fb || 0,
       postTikTokPrevistiMese: item.post_tiktok || 0,
       postLinkedInPrevistiMese: item.post_linkedin || 0,
-      postPrevistiMese: (item.post_ig_fb || 0) + (item.post_tiktok || 0) + (item.post_linkedin || 0),
+      postYouTubePrevistiMese: item.post_youtube || 0,
+      postPrevistiMese: (item.post_ig_fb || 0) + (item.post_tiktok || 0) + (item.post_linkedin || 0) + (item.post_youtube || 0),
       storiesPrevisteMese: 0,
       reelPrevistiMese: 0,
       appuntamentiPrevistiMese: item.numero_appuntamenti || 0,
@@ -997,6 +999,7 @@ async function ensureSmmService(db, item, agenziaId, aziendaId, collaborazioneId
       post_ig_fb_fatti: item.post_ig_fb_fatti || 0,
       post_tiktok_fatti: item.post_tiktok_fatti || 0,
       post_linkedin_fatti: item.post_linkedin_fatti || 0,
+      post_youtube_fatti: item.post_youtube_fatti || 0,
       appuntamenti_fatti: item.appuntamenti_fatti || 0,
     },
     totaliContratto: {
@@ -1011,7 +1014,9 @@ async function ensureSmmService(db, item, agenziaId, aziendaId, collaborazioneId
       tiktok_trim_fatti: item.tiktok_trim_fatti || 0,
       tiktok_trim_totali: item.tiktok_trim_totali || 0,
       linkedin_trim_fatti: item.linkedin_trim_fatti || 0,
+      youtube_trim_fatti: item.youtube_trim_fatti || 0,
       linkedin_trim_totali: item.linkedin_trim_totali || 0,
+      youtube_trim_totali: item.youtube_trim_totali || 0,
       appuntamenti_trimestrale_fatti: item.appuntamenti_trimestrale_fatti || 0,
       appuntamenti_trimestrale_totali: item.appuntamenti_trimestrale_totali || 0,
     },

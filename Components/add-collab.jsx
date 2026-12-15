@@ -11,6 +11,7 @@ const AddCollabForm = () => {
     post_ig_fb:0,
     post_tiktok:0,
     post_linkedin:0,
+    post_youtube:0,
     post_totali_previsti: 0,
     appuntamenti_totali_previsti: 0,
     durata_contratto: '',
@@ -136,6 +137,7 @@ const AddCollabForm = () => {
         post_ig_fb:'',
         post_tiktok:'',
         post_linkedin:'',
+        post_youtube:'',
         post_totali_previsti: 0,
         appuntamenti_totali_previsti: 0,
         durata_contratto: '',
@@ -332,6 +334,21 @@ const selectCollaboratore = (collaboratore) => {
                 name="post_linkedin"
                 value={formData.post_linkedin}
                 onChange={(e) => setFormData(prev => ({ ...prev, post_linkedin: Math.max(0, Number(e.target.value))}))}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                placeholder="0"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-semibold text-gray-700">
+                Post YouTube (YT)
+              </label>
+              <input
+                type='number'
+                min="0"
+                name="post_youtube"
+                value={formData.post_youtube}
+                onChange={(e) => setFormData(prev => ({ ...prev, post_youtube: Math.max(0, Number(e.target.value))}))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 placeholder="0"
               />

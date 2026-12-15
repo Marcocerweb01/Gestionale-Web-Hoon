@@ -93,6 +93,7 @@ const AdminCollaborationsList = ({ id }) => {
       postIg_fb: rowData.postIg_fb || 0,
       postTiktok: rowData.postTiktok || 0,
       postLinkedin: rowData.postLinkedin || 0,
+      postYoutube: rowData.postYoutube || 0,
       post_totali_previsti: rowData.post_totali_previsti || 0,
       appuntamenti_totali_previsti: rowData.appuntamenti_totali_previsti || 0,
       durata_contratto: rowData.durata_contratto || '',
@@ -159,6 +160,7 @@ const AdminCollaborationsList = ({ id }) => {
         post_ig_fb: tempData.postIg_fb,
         post_tiktok: tempData.postTiktok,
         post_linkedin: tempData.postLinkedin,
+        post_youtube: tempData.postYoutube,
         post_totali_previsti: tempData.post_totali_previsti,
         appuntamenti_totali_previsti: tempData.appuntamenti_totali_previsti,
         ...(tempData.data_inizio_contratto && {
@@ -199,6 +201,7 @@ const AdminCollaborationsList = ({ id }) => {
                 postIg_fb: tempData.postIg_fb,
                 postTiktok: tempData.postTiktok,
                 postLinkedin: tempData.postLinkedin,
+                postYoutube: tempData.postYoutube,
                 post_totali_previsti: tempData.post_totali_previsti,
                 appuntamenti_totali_previsti: tempData.appuntamenti_totali_previsti,
                 durata_contratto: tempData.durata_contratto,
@@ -630,6 +633,31 @@ const AdminCollaborationsList = ({ id }) => {
                   </div>
                 ) : (
                   <p className="text-2xl font-bold text-blue-700">{row.postLinkedin}</p>
+                )}
+              </div>
+
+              <div className="bg-gray-50 rounded-lg p-3 text-center">
+                <p className="text-xs text-gray-500 uppercase mb-2">YouTube (YT)</p>
+                {editingRow === row.id ? (
+                  <div className="flex items-center justify-center space-x-2">
+                    <button
+                      onClick={() => handleDecrement("postYoutube")}
+                      disabled={saving}
+                      className="inline-flex items-center justify-center w-8 h-8 bg-red-500 hover:bg-red-600 text-white font-bold rounded-full transition-colors touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      −
+                    </button>
+                    <span className="min-w-[2rem] text-center font-semibold text-lg">{tempData.postYoutube}</span>
+                    <button
+                      onClick={() => handleIncrement("postYoutube")}
+                      disabled={saving}
+                      className="inline-flex items-center justify-center w-8 h-8 bg-green-500 hover:bg-green-600 text-white font-bold rounded-full transition-colors touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      +
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-2xl font-bold text-red-700">{row.postYoutube}</p>
                 )}
               </div>
             </div>

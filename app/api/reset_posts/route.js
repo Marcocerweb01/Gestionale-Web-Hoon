@@ -19,7 +19,7 @@ export async function PATCH(req) {
     // 2. Per ogni collaborazione, aggiorna i contatori trimestrali
     const bulkOps = collaborazioni.map(collab => {
       // Prendi i post totali previsti questo mese (TUTTI i tipi di post)
-      const postTotaliMese = (collab.post_ig_fb || 0) + (collab.post_tiktok || 0) + (collab.post_linkedin || 0);
+      const postTotaliMese = (collab.post_ig_fb || 0) + (collab.post_tiktok || 0) + (collab.post_linkedin || 0) + (collab.post_youtube || 0);
       // Prendi gli appuntamenti previsti questo mese
       const appuntamentiMese = collab.numero_appuntamenti || 0;
       
@@ -27,6 +27,7 @@ export async function PATCH(req) {
       const postIgMese = collab.post_ig_fb || 0;
       const postTiktokMese = collab.post_tiktok || 0;
       const postLinkedinMese = collab.post_linkedin || 0;
+      const postYoutubeMese = collab.post_youtube || 0;
       
       return {
         updateOne: {
@@ -40,10 +41,12 @@ export async function PATCH(req) {
               instagram_trim_totali: postIgMese,
               tiktok_trim_totali: postTiktokMese,
               linkedin_trim_totali: postLinkedinMese,
+              youtube_trim_totali: postYoutubeMese,
             },
             // Azzera i contatori mensili
             $set: {
               post_linkedin_fatti: 0,
+              post_youtube_fatti: 0,
               post_tiktok_fatti: 0,
               post_ig_fb_fatti: 0,
               appuntamenti_fatti: 0,

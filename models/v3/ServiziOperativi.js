@@ -67,13 +67,14 @@ const SmmServiceSchema = new Schema({
   aziendaId: { type: Schema.Types.ObjectId, ref: "AziendaV3", required: true, index: true },
   piattaforme: {
     type: [String],
-    enum: ["instagram", "facebook", "tiktok", "linkedin"],
+    enum: ["instagram", "facebook", "tiktok", "linkedin", "youtube"],
     default: [],
   },
   pianoEditoriale: {
     postIgFbPrevistiMese: { type: Number, min: 0, default: 0 },
     postTikTokPrevistiMese: { type: Number, min: 0, default: 0 },
     postLinkedInPrevistiMese: { type: Number, min: 0, default: 0 },
+    postYouTubePrevistiMese: { type: Number, min: 0, default: 0 },
     postPrevistiMese: { type: Number, default: 0 },
     storiesPrevisteMese: { type: Number, default: 0 },
     reelPrevistiMese: { type: Number, default: 0 },
@@ -83,6 +84,7 @@ const SmmServiceSchema = new Schema({
     post_ig_fb_fatti: { type: Number, default: 0 },
     post_tiktok_fatti: { type: Number, default: 0 },
     post_linkedin_fatti: { type: Number, default: 0 },
+    post_youtube_fatti: { type: Number, default: 0 },
     appuntamenti_fatti: { type: Number, default: 0 },
   },
   totaliContratto: {
@@ -97,7 +99,9 @@ const SmmServiceSchema = new Schema({
     tiktok_trim_fatti: { type: Number, default: 0 },
     tiktok_trim_totali: { type: Number, default: 0 },
     linkedin_trim_fatti: { type: Number, default: 0 },
+    youtube_trim_fatti: { type: Number, default: 0 },
     linkedin_trim_totali: { type: Number, default: 0 },
+    youtube_trim_totali: { type: Number, default: 0 },
     appuntamenti_trimestrale_fatti: { type: Number, default: 0 },
     appuntamenti_trimestrale_totali: { type: Number, default: 0 },
   },

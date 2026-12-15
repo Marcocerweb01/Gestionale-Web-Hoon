@@ -31,7 +31,9 @@ export async function PATCH(req) {
           tiktok_trim_fatti: 0,
           tiktok_trim_totali: 0,
           linkedin_trim_fatti: 0,
+          youtube_trim_fatti: 0,
           linkedin_trim_totali: 0,
+          youtube_trim_totali: 0,
         },
       }
     );

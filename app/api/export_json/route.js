@@ -31,7 +31,9 @@ export async function GET(req) {
       post_tiktok_totali: c.post_tiktok || 0,
       post_tiktok_fatti: c.post_tiktok_fatti || 0,
       post_linkedin_totali: c.post_linkedin || 0,
+      post_youtube_totali: c.post_youtube || 0,
       post_linkedin_fatti: c.post_linkedin_fatti || 0,
+      post_youtube_fatti: c.post_youtube_fatti || 0,
     }));
 
     // Ordina per collaboratore

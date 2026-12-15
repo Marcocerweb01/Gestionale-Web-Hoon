@@ -12,8 +12,8 @@ export async function POST(req) {
     // Aggiorna ogni collaborazione con i valori iniziali
     const bulkOps = collaborazioni.map(collab => {
       // Calcola i valori basandosi su TUTTI i tipi di post
-      const postFatti = (collab.post_ig_fb_fatti || 0) + (collab.post_tiktok_fatti || 0) + (collab.post_linkedin_fatti || 0);
-      const postTotali = (collab.post_ig_fb || 0) + (collab.post_tiktok || 0) + (collab.post_linkedin || 0);
+      const postFatti = (collab.post_ig_fb_fatti || 0) + (collab.post_tiktok_fatti || 0) + (collab.post_linkedin_fatti || 0) + (collab.post_youtube_fatti || 0);
+      const postTotali = (collab.post_ig_fb || 0) + (collab.post_tiktok || 0) + (collab.post_linkedin || 0) + (collab.post_youtube || 0);
       
       // Calcola appuntamenti - fatti restano quelli attuali, totali sono quelli mensili previsti
       const appuntamentiFatti = collab.appuntamenti_fatti || 0;
@@ -25,7 +25,9 @@ export async function POST(req) {
       const tiktokFatti = collab.post_tiktok_fatti || 0;
       const tiktokTotali = collab.post_tiktok || 0;
       const linkedinFatti = collab.post_linkedin_fatti || 0;
+      const youtubeFatti = collab.post_youtube_fatti || 0;
       const linkedinTotali = collab.post_linkedin || 0;
+      const youtubeTotali = collab.post_youtube || 0;
 
       return {
         updateOne: {
@@ -42,7 +44,9 @@ export async function POST(req) {
               tiktok_trim_fatti: tiktokFatti,
               tiktok_trim_totali: tiktokTotali,
               linkedin_trim_fatti: linkedinFatti,
+              youtube_trim_fatti: youtubeFatti,
               linkedin_trim_totali: linkedinTotali,
+              youtube_trim_totali: youtubeTotali,
             }
           }
         }
